@@ -1,0 +1,66 @@
+name: Update CBP Border Wait Times
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-cbp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch El Paso CBP Wait Times
+        run: |
+          python3 - << 'EOF'
+          import json, urllib.request
+          from datetime import datetime, timezone
+
+          url = "https://bwt.cbp.gov/api/waittimes"
+          req = urllib.request.Request(url, headers={"User-Agent": "PuenteTimeEP-StudentProject/1.0"})
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              ports = json.loads(resp.read().decode("utf-8"))
+
+          def mins(lane_obj, fallback):
+              if not isinstance(lane_obj, dict):
+                  return fallback
+              val = str(lane_obj.get("delay_minutes", "")).strip()
+              return int(val) if val.isdigit() else fallback
+
+          out = {
+              "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+              "bota": {"general": 45, "ready": 35, "sentri": 12, "pedestrian": 15},
+              "pdn":  {"general": 40, "ready": 30, "sentri": 15, "pedestrian": 20},
+              "ysz":  {"general": 50, "ready": 35, "sentri": 14, "pedestrian": 15}
+          }
+
+          port_map = {"240201": "bota", "240202": "pdn", "240203": "ysz"}
+          for p in ports:
+              pnum = str(p.get("port_number", "")).strip()
+              if pnum in port_map:
+                  key = port_map[pnum]
+                  pv = p.get("passenger_vehicle_lanes") or {}
+                  ped = p.get("pedestrian_lanes") or {}
+                  out[key] = {
+                      "general": mins(pv.get("standard_lanes"), out[key]["general"]),
+                      "ready": mins(pv.get("ready_lanes"), out[key]["ready"]),
+                      "sentri": mins(pv.get("NEXUS_SENTRI_lanes"), out[key]["sentri"]),
+                      "pedestrian": mins(ped.get("standard_lanes"), out[key]["pedestrian"])
+                  }
+
+          with open("cbp-waits.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, indent=2)
+          EOF
+
+      - name: Commit updated wait times
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cbp-waits.json
+          git diff --staged --quiet || git commit -m "Auto-update CBP wait times"
+          git push
