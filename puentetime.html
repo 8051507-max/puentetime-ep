@@ -108,6 +108,12 @@
       }
     }
 
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -123,6 +129,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .form-group {
@@ -428,19 +436,19 @@
       <div class="form-group">
         <label for="bridgeSelect" id="lblBridge">2. Border Crossing Bridge</label>
         <select id="bridgeSelect">
-          <option value="bota">Bridge of the Americas (BOTA / Cordova)</option>
-          <option value="pdn">Paso del Norte (Santa Fe / Downtown)</option>
-          <option value="ysz">Ysleta – Zaragoza Bridge</option>
+          <option value="bota" id="optBridgeBota">Bridge of the Americas (BOTA / Cordova)</option>
+          <option value="pdn" id="optBridgePdn">Paso del Norte (Santa Fe / Downtown)</option>
+          <option value="ysz" id="optBridgeYsz">Ysleta – Zaragoza Bridge</option>
         </select>
       </div>
 
       <div class="form-group">
         <label for="laneSelect" id="lblLane">3. Crossing Lane</label>
         <select id="laneSelect">
-          <option value="general">General Vehicle Lane</option>
-          <option value="ready">Ready Lane</option>
-          <option value="sentri">SENTRI</option>
-          <option value="pedestrian">Pedestrian</option>
+          <option value="general" id="optLaneGeneral">General Vehicle Lane</option>
+          <option value="ready" id="optLaneReady">Ready Lane</option>
+          <option value="sentri" id="optLaneSentri">SENTRI</option>
+          <option value="pedestrian" id="optLanePed">Pedestrian</option>
         </select>
       </div>
 
@@ -489,14 +497,14 @@
     </section>
 
     <!-- Right Column: Prediction Results + Interactive Map -->
-    <div style="display: flex; flex-direction: column; gap: 20px;">
+    <div class="right-col">
       <section class="card">
         <h2 id="predictionTitle">AI Departure Recommendation</h2>
 
         <div class="result-hero">
           <div>
             <div class="leave-label" id="leaveLabel">Recommended Leave-Home Time</div>
-            <div class="leave-time" id="leaveTimeDisplay">6:33 AM</div>
+            <div class="leave-time" id="leaveTimeDisplay" aria-live="polite">6:33 AM</div>
           </div>
           <div class="total-badge">
             <span id="totalTripLabel">Total Door-to-Door</span>
@@ -511,7 +519,7 @@
           </span>
           <span class="status-pill status-ok" id="mapStatusPill">
             <span class="dot dot-ok" id="mapStatusDot"></span>
-            <span id="mapStatusText">Map & Roads: Loading CARTO + OSRM...</span>
+            <span id="mapStatusText">Map & Roads: Loading OpenStreetMap + OSRM...</span>
           </span>
         </div>
 
@@ -554,7 +562,7 @@
           </span>
         </h2>
 
-        <!-- Primary Interactive Street Map (Leaflet + Keyless CARTO + OSRM Roads) -->
+        <!-- Primary Interactive Street Map (Leaflet + OpenStreetMap + OSRM Roads) -->
         <div id="leafletMap"></div>
 
         <!-- Automatic Offline / Firewall Fallback SVG Highway Map -->
@@ -701,6 +709,9 @@
     // 2. BILINGUAL DICTIONARY (ENGLISH / ESPAÑOL)
     // =========================================================================
     let currentLang = "en";
+    let lastCbpSource = "baseline";
+    let lastOsrmOnline = false;
+
     const i18n = {
       en: {
         subtitle: "Smart Border-to-School Departure Predictor • El Paso – Cd. Juárez",
@@ -709,7 +720,14 @@
         tripTitle: "Trip & Crossing Details",
         lblOrigin: "1. Ciudad Juárez Starting Area",
         lblBridge: "2. Border Crossing Bridge",
+        optBridgeBota: "Bridge of the Americas (BOTA / Cordova)",
+        optBridgePdn: "Paso del Norte (Santa Fe / Downtown)",
+        optBridgeYsz: "Ysleta – Zaragoza Bridge",
         lblLane: "3. Crossing Lane",
+        optLaneGeneral: "General Vehicle Lane",
+        optLaneReady: "Ready Lane",
+        optLaneSentri: "SENTRI",
+        optLanePed: "Pedestrian",
         lblSchool: "4. El Paso Destination School",
         lblBell: "5. First Bell Time",
         lblBuffer: "6. Safety Buffer",
@@ -727,14 +745,14 @@
         m4Sub: "Walk-in & drop-off cushion",
         mapTitle: "Interactive Border & Road Route Map",
         toggleToSvg: "Switch to Offline Highway Map",
-        toggleToLeaflet: "Switch to CARTO Street Map",
+        toggleToLeaflet: "Switch to OpenStreetMap",
         legJuarez: "Juárez Road Approach",
         legBridge: "Selected Port of Entry",
         legElPaso: "El Paso Highway Route to School",
         cbpManual: "CBP: Live wait entered manually",
         cbpLive: "CBP: Live feed connected",
         cbpOffline: "CBP: Using saved morning baseline (offline-safe)",
-        mapOnline: "Map & Roads: Keyless CARTO + Real OSRM Roads",
+        mapOnline: "Map & Roads: OpenStreetMap + Real OSRM Roads",
         mapOffline: "Map & Roads: Offline Highway Backup (Road Miles)"
       },
       es: {
@@ -744,7 +762,14 @@
         tripTitle: "Detalles del Viaje y Cruce",
         lblOrigin: "1. Zona de Salida en Ciudad Juárez",
         lblBridge: "2. Puente Internacional",
+        optBridgeBota: "Puente Libre / Córdoba-Américas (BOTA)",
+        optBridgePdn: "Paso del Norte (Av. Juárez / Santa Fe)",
+        optBridgeYsz: "Puente Zaragoza – Ysleta",
         lblLane: "3. Carril de Cruce",
+        optLaneGeneral: "Carril Normal (Vehículos)",
+        optLaneReady: "Ready Lane",
+        optLaneSentri: "SENTRI",
+        optLanePed: "Peatonal",
         lblSchool: "4. Escuela Destino en El Paso",
         lblBell: "5. Hora de Entrada (Primera Campana)",
         lblBuffer: "6. Margen de Seguridad",
@@ -762,25 +787,24 @@
         m4Sub: "Tiempo extra para entrada y tráfico",
         mapTitle: "Mapa Interactivo de Puentes y Carreteras",
         toggleToSvg: "Cambiar a Mapa Vial Offline",
-        toggleToLeaflet: "Cambiar a Mapa de Calles CARTO",
+        toggleToLeaflet: "Cambiar a Mapa OpenStreetMap",
         legJuarez: "Ruta Vial en Juárez",
         legBridge: "Puente Seleccionado",
         legElPaso: "Ruta por Carretera en El Paso",
         cbpManual: "CBP: Tiempo en vivo ingresado manualmente",
         cbpLive: "CBP: Datos en vivo conectados",
         cbpOffline: "CBP: Usando promedio matutino guardado (modo seguro)",
-        mapOnline: "Mapa y Rutas: CARTO sin clave + Calles Reales OSRM",
+        mapOnline: "Mapa y Rutas: OpenStreetMap + Calles Reales OSRM",
         mapOffline: "Mapa y Rutas: Respaldo Vial Offline (Millas Reales)"
       }
     };
 
     // =========================================================================
-    // 3. LEAFLET + KEYLESS CARTO MAP & OFFLINE SVG FALLBACK CONTROLLER
+    // 3. LEAFLET + OPENSTREETMAP & OFFLINE SVG FALLBACK CONTROLLER
     // =========================================================================
     let map = null;
     let routeLayerGroup = null;
     let usingOfflineSvg = false;
-    let lastRouteStats = null;
 
     function initMap() {
       const leafletDiv = document.getElementById("leafletMap");
@@ -798,25 +822,24 @@
           zoomControl: true
         });
 
-        // Keyless CARTO Voyager Non-Commercial Street Tiles ($0, no API key)
-        const cartoTiles = L.tileLayer(
-          "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        // Official OpenStreetMap Standard Tiles (Keyless, Open-Source)
+        const osmTiles = L.tileLayer(
+          "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
           {
-            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-            subdomains: "abcd",
-            maxZoom: 18
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
           }
         );
 
         let tileErrorCount = 0;
-        cartoTiles.on("tileerror", () => {
+        osmTiles.on("tileerror", () => {
           tileErrorCount++;
-          if (tileErrorCount >= 3 && !usingOfflineSvg) {
+          if (tileErrorCount >= 4 && !usingOfflineSvg) {
             activateOfflineSvg();
           }
         });
 
-        cartoTiles.addTo(map);
+        osmTiles.addTo(map);
         routeLayerGroup = L.layerGroup().addTo(map);
         leafletDiv.style.display = "block";
         svgWrap.style.display = "none";
@@ -834,6 +857,7 @@
     }
 
     function updateMapStatusPill(isOnline) {
+      lastOsrmOnline = isOnline;
       const pill = document.getElementById("mapStatusPill");
       const dot = document.getElementById("mapStatusDot");
       const text = document.getElementById("mapStatusText");
@@ -850,6 +874,28 @@
       }
     }
 
+    function updateCbpStatusPill(source) {
+      lastCbpSource = source;
+      const pill = document.getElementById("cbpStatusPill");
+      const dot = document.getElementById("cbpStatusDot");
+      const text = document.getElementById("cbpStatusText");
+      const t = i18n[currentLang];
+
+      if (source === "manual") {
+        pill.className = "status-pill status-ok";
+        dot.className = "dot dot-ok";
+        text.textContent = t.cbpManual;
+      } else if (source === "live") {
+        pill.className = "status-pill status-ok";
+        dot.className = "dot dot-ok";
+        text.textContent = t.cbpLive;
+      } else {
+        pill.className = "status-pill status-warn";
+        dot.className = "dot dot-warn";
+        text.textContent = t.cbpOffline;
+      }
+    }
+
     // Fetch real road geometry & exact driving distance from free OSRM public server
     async function getRealRoadRoute(originObj, bridgeObj, schoolObj, lane) {
       const keyJ = `${document.getElementById("originSelect").value}-${document.getElementById("bridgeSelect").value}`;
@@ -857,7 +903,6 @@
       const backupJuarezMiles = fallbackRoadMiles.juarez[keyJ] || 4.5;
       const backupElPasoMiles = fallbackRoadMiles.elpaso[keyE] || 5.0;
 
-      // Default road-based fallback stats (never straight-line crow-flies)
       let result = {
         juarezMiles: backupJuarezMiles,
         juarezBaseMin: Math.round((backupJuarezMiles / 22) * 60),
@@ -888,8 +933,8 @@
 
         if (data.routes && data.routes[0] && data.routes[0].legs && data.routes[0].legs.length >= 2) {
           const route = data.routes[0];
-          const leg1 = route.legs[0]; // Juarez -> Bridge
-          const leg2 = route.legs[1]; // Bridge -> El Paso School
+          const leg1 = route.legs[0];
+          const leg2 = route.legs[1];
 
           result.juarezMiles = Number((leg1.distance * 0.000621371).toFixed(1));
           result.juarezBaseMin = Math.max(4, Math.round(leg1.duration / 60));
@@ -899,7 +944,6 @@
             ? Math.max(6, Math.round((leg2.duration / 60) * 1.35) + 5)
             : Math.max(4, Math.round(leg2.duration / 60));
 
-          // Split full road polyline cleanly at the closest point to the bridge
           const allLatLngs = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
           let splitIdx = 0;
           let bestDist = Infinity;
@@ -916,7 +960,7 @@
           result.fromOsrm = true;
         }
       } catch (e) {
-        // Silently keep road-distance fallback if offline or blocked
+        // Keep road-distance fallback if offline or blocked
       }
 
       return result;
@@ -955,7 +999,7 @@
         circle.setAttribute("r", key === bridgeKey ? "13" : "10");
       });
 
-      // 2. Update Leaflet + CARTO Street Map if active
+      // 2. Update Leaflet + OpenStreetMap if active
       if (!map || !routeLayerGroup || usingOfflineSvg) {
         updateMapStatusPill(false);
         return;
@@ -963,19 +1007,18 @@
 
       routeLayerGroup.clearLayers();
 
-      const juarezLine = L.polyline(routeStats.juarezCoords, {
+      L.polyline(routeStats.juarezCoords, {
         color: "#2563eb",
         weight: 5,
         opacity: 0.9
       }).addTo(routeLayerGroup);
 
-      const elpasoLine = L.polyline(routeStats.elpasoCoords, {
+      L.polyline(routeStats.elpasoCoords, {
         color: "#059669",
         weight: 5,
         opacity: 0.9
       }).addTo(routeLayerGroup);
 
-      // Add Origin, Bridge, and School markers
       L.circleMarker([originObj.lat, originObj.lng], {
         radius: 7,
         fillColor: "#2563eb",
@@ -1014,6 +1057,7 @@
         });
       });
 
+      map.invalidateSize();
       const bounds = L.latLngBounds([
         ...routeStats.juarezCoords,
         ...routeStats.elpasoCoords
@@ -1023,62 +1067,66 @@
     }
 
     // =========================================================================
-    // 4. LIVE CBP FETCH (WHEN HOSTED) + CLEAN LOCAL OFFLINE-SAFE FALLBACK
+    // 4. LIVE CBP FETCH (TWO-RELAY FALLBACK) + OFFLINE-SAFE BASELINE
     // =========================================================================
     async function getCbpWaitMinutes(bridgeKey, lane) {
-      const manualVal = document.getElementById("liveCbpInput").value.trim();
-      if (manualVal !== "" && !isNaN(Number(manualVal)) && Number(manualVal) >= 0) {
+      const rawInput = document.getElementById("liveCbpInput").value.trim();
+      if (rawInput !== "" && !isNaN(Number(rawInput))) {
+        const clamped = Math.max(0, Math.min(300, Math.round(Number(rawInput))));
         return {
-          minutes: Math.round(Number(manualVal)),
+          minutes: clamped,
           source: "manual"
         };
       }
 
       const baseline = historicalData[bridgeKey][lane];
 
-      // When opened directly as a local file (file://), browsers block cross-origin
-      // proxy fetches with CORS 'null' origin errors. Skip network call locally
-      // so Edge/Chrome DevTools Console stays 100% clean.
+      // Skip proxy fetches when opened as a local file://
       if (window.location.protocol === "file:") {
         return { minutes: baseline, source: "baseline" };
       }
 
-      // If hosted on http://localhost or https:// (e.g., GitHub Pages), fetch live CBP feed
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4000);
-        const cbpUrl = encodeURIComponent(`https://bwt.cbp.gov/api/bwtnew?_=${Date.now()}`);
-        const res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${cbpUrl}`, {
-          signal: controller.signal
-        });
-        clearTimeout(timer);
+      const targetCbpUrl = `https://bwt.cbp.gov/api/bwtnew?_=${Date.now()}`;
+      const proxyEndpoints = [
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetCbpUrl)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetCbpUrl)}`
+      ];
 
-        if (!res.ok) throw new Error("Feed status " + res.status);
-        const ports = await res.json();
-        const keyword = locations.bridges[bridgeKey].cbpKeyword.toLowerCase();
+      for (const endpoint of proxyEndpoints) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3200);
+          const res = await fetch(endpoint, { signal: controller.signal });
+          clearTimeout(timer);
 
-        const port = ports.find(
-          (p) =>
-            p.port_name &&
-            p.port_name.toLowerCase().includes("el paso") &&
-            ((p.crossing_name || "").toLowerCase().includes(keyword) ||
-              (p.port_name || "").toLowerCase().includes(keyword))
-        );
+          if (!res.ok) continue;
+          const ports = await res.json();
+          if (!Array.isArray(ports)) continue;
 
-        if (port) {
-          let delayStr = "";
-          if (lane === "general") delayStr = port.passenger_vehicle_lanes?.standard_lanes?.delay_minutes;
-          if (lane === "ready") delayStr = port.passenger_vehicle_lanes?.ready_lanes?.delay_minutes;
-          if (lane === "sentri") delayStr = port.passenger_vehicle_lanes?.NEXUS_SENTRI_lanes?.delay_minutes;
-          if (lane === "pedestrian") delayStr = port.pedestrian_lanes?.standard_lanes?.delay_minutes;
+          const keyword = locations.bridges[bridgeKey].cbpKeyword.toLowerCase();
+          const port = ports.find(
+            (p) =>
+              p.port_name &&
+              p.port_name.toLowerCase().includes("el paso") &&
+              ((p.crossing_name || "").toLowerCase().includes(keyword) ||
+                (p.port_name || "").toLowerCase().includes(keyword))
+          );
 
-          const parsed = parseInt(delayStr, 10);
-          if (!isNaN(parsed) && parsed >= 0) {
-            return { minutes: parsed, source: "live" };
+          if (port) {
+            let delayStr = "";
+            if (lane === "general") delayStr = port.passenger_vehicle_lanes?.standard_lanes?.delay_minutes;
+            if (lane === "ready") delayStr = port.passenger_vehicle_lanes?.ready_lanes?.delay_minutes;
+            if (lane === "sentri") delayStr = port.passenger_vehicle_lanes?.NEXUS_SENTRI_lanes?.delay_minutes;
+            if (lane === "pedestrian") delayStr = port.pedestrian_lanes?.standard_lanes?.delay_minutes;
+
+            const parsed = parseInt(delayStr, 10);
+            if (!isNaN(parsed) && parsed >= 0) {
+              return { minutes: parsed, source: "live" };
+            }
           }
+        } catch (e) {
+          // Try next relay silently
         }
-      } catch (e) {
-        // Fallback cleanly to saved morning baseline
       }
 
       return { minutes: baseline, source: "baseline" };
@@ -1087,22 +1135,21 @@
     // =========================================================================
     // 5. AI MORNING RUSH-HOUR TRAFFIC & BORDER SURGE MODEL
     // =========================================================================
-    function computeAiSurgeAndTraffic(bellTimeStr, bridgeKey, lane, baseBorderMin, juarezBaseMin, elpasoBaseMin) {
+    function computeAiSurgeAndTraffic(bellTimeStr, lane, baseBorderMin, juarezBaseMin, elpasoBaseMin) {
       const [hh, mm] = bellTimeStr.split(":").map(Number);
       const bellMinutes = hh * 60 + mm;
 
-      // Estimate crossing window (roughly 35-65 min before first bell)
+      // Estimate crossing window (roughly 45 min before first bell)
       const estCrossMin = bellMinutes - 45;
 
       // Morning rush-hour traffic multiplier (peaks between 6:30 AM and 8:15 AM)
       let trafficFactor = 1.08;
       if (estCrossMin >= 390 && estCrossMin <= 495) {
-        trafficFactor = 1.32; // Peak school + commuter rush
+        trafficFactor = 1.32;
       } else if (estCrossMin >= 360 && estCrossMin < 390) {
-        trafficFactor = 1.20; // Early morning build-up
+        trafficFactor = 1.20;
       }
 
-      // Lane sensitivity weight (General & Ready lanes surge faster than SENTRI/Pedestrian)
       const laneSurgeWeight = {
         general: 0.32,
         ready: 0.25,
@@ -1128,7 +1175,7 @@
     }
 
     function formatClockTime(totalMinutes) {
-      let mins = ((totalMinutes % 1440) + 1440) % 1440;
+      const mins = ((totalMinutes % 1440) + 1440) % 1440;
       let h = Math.floor(mins / 60);
       const m = mins % 60;
       const ampm = h >= 12 ? "PM" : "AM";
@@ -1157,12 +1204,10 @@
 
       // 2. Get real road route & miles (OSRM or road-distance fallback)
       const routeStats = await getRealRoadRoute(originObj, bridgeObj, schoolObj, lane);
-      lastRouteStats = { originObj, bridgeKey, bridgeObj, schoolObj, routeStats };
 
       // 3. Apply AI morning rush-hour traffic + border surge model
       const ai = computeAiSurgeAndTraffic(
         bellTime,
-        bridgeKey,
         lane,
         cbpResult.minutes,
         routeStats.juarezBaseMin,
@@ -1173,30 +1218,11 @@
       const totalTripMin = ai.juarezTotalMin + totalBorderMin + ai.elpasoTotalMin + bufferMin;
       const leaveClockStr = formatClockTime(ai.bellMinutes - totalTripMin);
 
-      // 4. Update UI numbers
-      const t = i18n[currentLang];
+      // 4. Update UI numbers & status badges
       document.getElementById("leaveTimeDisplay").textContent = leaveClockStr;
       document.getElementById("totalMinutesDisplay").textContent = `${totalTripMin} min`;
+      updateCbpStatusPill(cbpResult.source);
 
-      // CBP Status Badge
-      const cbpPill = document.getElementById("cbpStatusPill");
-      const cbpDot = document.getElementById("cbpStatusDot");
-      const cbpText = document.getElementById("cbpStatusText");
-      if (cbpResult.source === "manual") {
-        cbpPill.className = "status-pill status-ok";
-        cbpDot.className = "dot dot-ok";
-        cbpText.textContent = t.cbpManual;
-      } else if (cbpResult.source === "live") {
-        cbpPill.className = "status-pill status-ok";
-        cbpDot.className = "dot dot-ok";
-        cbpText.textContent = t.cbpLive;
-      } else {
-        cbpPill.className = "status-pill status-warn";
-        cbpDot.className = "dot dot-warn";
-        cbpText.textContent = t.cbpOffline;
-      }
-
-      // Breakdown Cards
       document.getElementById("m1Val").textContent = `${ai.juarezTotalMin} min`;
       document.getElementById("m1Sub").textContent = currentLang === "en"
         ? `${routeStats.juarezMiles} mi via Juárez roads (${ai.trafficFactor}x traffic)`
@@ -1214,7 +1240,6 @@
 
       document.getElementById("m4Val").textContent = `${bufferMin} min`;
 
-      // AI Explanation Text
       const aiNote = document.getElementById("aiExplanation");
       if (currentLang === "en") {
         aiNote.innerHTML =
@@ -1243,7 +1268,14 @@
       document.getElementById("tripSettingsTitle").textContent = t.tripTitle;
       document.getElementById("lblOrigin").textContent = t.lblOrigin;
       document.getElementById("lblBridge").textContent = t.lblBridge;
+      document.getElementById("optBridgeBota").textContent = t.optBridgeBota;
+      document.getElementById("optBridgePdn").textContent = t.optBridgePdn;
+      document.getElementById("optBridgeYsz").textContent = t.optBridgeYsz;
       document.getElementById("lblLane").textContent = t.lblLane;
+      document.getElementById("optLaneGeneral").textContent = t.optLaneGeneral;
+      document.getElementById("optLaneReady").textContent = t.optLaneReady;
+      document.getElementById("optLaneSentri").textContent = t.optLaneSentri;
+      document.getElementById("optLanePed").textContent = t.optLanePed;
       document.getElementById("lblSchool").textContent = t.lblSchool;
       document.getElementById("lblBell").textContent = t.lblBell;
       document.getElementById("lblBuffer").textContent = t.lblBuffer;
@@ -1266,6 +1298,8 @@
       document.getElementById("legJuarez").textContent = t.legJuarez;
       document.getElementById("legBridge").textContent = t.legBridge;
       document.getElementById("legElPaso").textContent = t.legElPaso;
+      updateCbpStatusPill(lastCbpSource);
+      updateMapStatusPill(lastOsrmOnline);
     }
 
     function selectBridgeFromSvg(bridgeKey) {
@@ -1294,6 +1328,7 @@
     });
 
     document.getElementById("predictBtn").addEventListener("click", runPrediction);
+    document.getElementById("liveCbpInput").addEventListener("input", runPrediction);
     ["originSelect", "bridgeSelect", "laneSelect", "schoolSelect", "bellTime", "bufferSelect"].forEach(
       (id) => document.getElementById(id).addEventListener("change", runPrediction)
     );
