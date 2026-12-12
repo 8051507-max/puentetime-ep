@@ -1,0 +1,21 @@
+{
+  "updated_utc": "2026-12-12 05:20 UTC",
+  "bota": {
+    "general": 45,
+    "ready": 43,
+    "sentri": 12,
+    "pedestrian": 2
+  },
+  "pdn": {
+    "general": 45,
+    "ready": 30,
+    "sentri": 3,
+    "pedestrian": 1
+  },
+  "ysz": {
+    "general": 50,
+    "ready": 65,
+    "sentri": 5,
+    "pedestrian": 5
+  }
+}
