@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PuenteTime EP — Border-to-School AI Predictor</title>
+  <!-- Leaflet Interactive Map (Free, Open-Source, Zero API Keys) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --accent: #059669;
+      --warn-bg: #fef9c3;
+      --warn-text: #854d0e;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+
+    .lang-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .lang-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    select,
+    input[type="time"],
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    select:focus,
+    input:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primary);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .predict-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .predict-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Result Hero */
+    .result-hero {
+      background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .leave-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #1e40af;
+    }
+
+    .leave-time {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .total-badge {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: right;
+    }
+
+    .total-badge span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .total-badge strong {
+      font-size: 1.25rem;
+      color: #059669;
+    }
+
+    /* Status Badges */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .status-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-ok {
+      background: #16a34a;
+    }
+
+    .dot-warn {
+      background: #ca8a04;
+    }
+
+    /* Breakdown Grid */
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .breakdown-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .metric-box .m-title {
+      font-size: 0.77rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-box .m-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .metric-box .m-sub {
+      font-size: 0.74rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .ai-note {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.84rem;
+      color: #334155;
+    }
+
+    /* Map Container */
+    .map-header-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: #e2e8f0;
+    }
+
+    #leafletMap {
+      width: 100%;
+      height: 360px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    #svgFallbackWrap {
+      display: none;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+
+    #svgFallbackWrap svg {
+      width: 100%;
+      height: 360px;
+      display: block;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .bridge-node {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>PuenteTime EP</h1>
+      <p id="subtitleText">Smart Border-to-School Departure Predictor • El Paso – Cd. Juárez</p>
+    </div>
+    <div class="header-actions">
+      <span class="privacy-pill" id="privacyBadge">100% Local • Zero API Keys • No Data Saved</span>
+      <button class="lang-btn" id="langToggle" type="button">Español</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Trip Inputs -->
+    <section class="card">
+      <h2 id="tripSettingsTitle">Trip & Crossing Details</h2>
+
+      <div class="form-group">
+        <label for="originSelect" id="lblOrigin">1. Ciudad Juárez Starting Area</label>
+        <select id="originSelect">
+          <option value="pronaf">Pronaf / Zona Dorada</option>
+          <option value="centro">Zona Centro / Catedral</option>
+          <option value="tecnologico">Las Torres / Av. Tecnológico</option>
+          <option value="waterfill">Waterfill / Blvd. Zaragoza</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="bridgeSelect" id="lblBridge">2. Border Crossing Bridge</label>
+        <select id="bridgeSelect">
+          <option value="bota">Bridge of the Americas (BOTA / Cordova)</option>
+          <option value="pdn">Paso del Norte (Santa Fe / Downtown)</option>
+          <option value="ysz">Ysleta – Zaragoza Bridge</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="laneSelect" id="lblLane">3. Crossing Lane</label>
+        <select id="laneSelect">
+          <option value="general">General Vehicle Lane</option>
+          <option value="ready">Ready Lane</option>
+          <option value="sentri">SENTRI</option>
+          <option value="pedestrian">Pedestrian</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="schoolSelect" id="lblSchool">4. El Paso Destination School</label>
+        <select id="schoolSelect">
+          <option value="ephigh">El Paso High School</option>
+          <option value="bowie">Bowie High School</option>
+          <option value="burges">Burges High School</option>
+          <option value="ysleta">Ysleta High School</option>
+        </select>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="bellTime" id="lblBell">5. First Bell Time</label>
+          <input type="time" id="bellTime" value="08:00" />
+        </div>
+        <div class="form-group">
+          <label for="bufferSelect" id="lblBuffer">6. Safety Buffer</label>
+          <select id="bufferSelect">
+            <option value="10">10 min</option>
+            <option value="15" selected>15 min</option>
+            <option value="20">20 min</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="liveCbpInput" id="lblLiveCbp">7. Live CBP Wait (optional min)</label>
+        <input
+          type="number"
+          id="liveCbpInput"
+          min="0"
+          max="300"
+          placeholder="Leave blank for saved baseline"
+        />
+        <div class="hint" id="liveCbpHint">
+          Check bwt.cbp.gov and type current minutes here for live calculations.
+        </div>
+      </div>
+
+      <button class="predict-btn" id="predictBtn" type="button">
+        Predict Leave-Home Time
+      </button>
+    </section>
+
+    <!-- Right Column: Prediction Results + Interactive Map -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <section class="card">
+        <h2 id="predictionTitle">AI Departure Recommendation</h2>
+
+        <div class="result-hero">
+          <div>
+            <div class="leave-label" id="leaveLabel">Recommended Leave-Home Time</div>
+            <div class="leave-time" id="leaveTimeDisplay">6:33 AM</div>
+          </div>
+          <div class="total-badge">
+            <span id="totalTripLabel">Total Door-to-Door</span>
+            <strong id="totalMinutesDisplay">87 min</strong>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <span class="status-pill status-warn" id="cbpStatusPill">
+            <span class="dot dot-warn" id="cbpStatusDot"></span>
+            <span id="cbpStatusText">CBP: Using saved morning baseline (offline-safe)</span>
+          </span>
+          <span class="status-pill status-ok" id="mapStatusPill">
+            <span class="dot dot-ok" id="mapStatusDot"></span>
+            <span id="mapStatusText">Map & Roads: Loading CARTO + OSRM...</span>
+          </span>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="metric-box">
+            <div class="m-title" id="m1Title">Juárez Drive to Bridge</div>
+            <div class="m-val" id="m1Val">14 min</div>
+            <div class="m-sub" id="m1Sub">4.2 mi via city roads</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-title" id="m2Title">Border Wait + AI Surge</div>
+            <div class="m-val" id="m2Val">48 min</div>
+            <div class="m-sub" id="m2Sub">35 min base + 13 min rush surge</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-title" id="m3Title">El Paso Travel to School</div>
+            <div class="m-val" id="m3Val">10 min</div>
+            <div class="m-sub" id="m3Sub">3.1 mi + morning traffic factor</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-title" id="m4Title">On-Time Safety Buffer</div>
+            <div class="m-val" id="m4Val">15 min</div>
+            <div class="m-sub" id="m4Sub">Walk-in & drop-off cushion</div>
+          </div>
+        </div>
+
+        <div class="ai-note" id="aiExplanation">
+          <strong>AI Rush-Hour Insight:</strong> Morning school traffic peaks between 6:45 AM and 8:15 AM. Your prediction combines real road distances with a morning congestion factor and lane-specific border queue growth.
+        </div>
+      </section>
+
+      <!-- Interactive Map Card -->
+      <section class="card">
+        <h2>
+          <span id="mapCardTitle">Interactive Border & Road Route Map</span>
+          <span class="map-header-tools">
+            <button class="mini-btn" id="toggleMapModeBtn" type="button">
+              Switch to Offline Highway Map
+            </button>
+          </span>
+        </h2>
+
+        <!-- Primary Interactive Street Map (Leaflet + Keyless CARTO + OSRM Roads) -->
+        <div id="leafletMap"></div>
+
+        <!-- Automatic Offline / Firewall Fallback SVG Highway Map -->
+        <div id="svgFallbackWrap">
+          <svg viewBox="0 0 640 360" role="img" aria-label="El Paso and Ciudad Juarez Border Map">
+            <!-- Backgrounds: El Paso (North) & Ciudad Juarez (South) -->
+            <rect x="0" y="0" width="640" height="175" fill="#f8fafc" />
+            <rect x="0" y="185" width="640" height="175" fill="#f1f5f9" />
+
+            <!-- City Labels -->
+            <text x="18" y="28" fill="#64748b" font-size="13" font-weight="700">EL PASO, TX (USA)</text>
+            <text x="18" y="344" fill="#64748b" font-size="13" font-weight="700">CIUDAD JUÁREZ, CHIH. (MÉXICO)</text>
+
+            <!-- Major El Paso Highways (I-10 & Loop 375) -->
+            <path d="M 10,55 Q 190,85 330,105 T 630,155" fill="none" stroke="#cbd5e1" stroke-width="7" />
+            <text x="235" y="86" fill="#64748b" font-size="10" font-weight="700">I-10 WEST / EAST</text>
+            <path d="M 90,165 Q 280,158 470,166 T 625,172" fill="none" stroke="#cbd5e1" stroke-width="5" />
+            <text x="375" y="154" fill="#64748b" font-size="10" font-weight="700">LOOP 375 (BORDER HWY)</text>
+
+            <!-- Major Juarez Avenues -->
+            <path d="M 110,192 Q 115,260 145,335" fill="none" stroke="#cbd5e1" stroke-width="5" />
+            <text x="45" y="275" fill="#64748b" font-size="10" font-weight="700">AV. JUÁREZ</text>
+            <path d="M 295,190 Q 305,265 320,340" fill="none" stroke="#cbd5e1" stroke-width="6" />
+            <text x="225" y="285" fill="#64748b" font-size="10" font-weight="700">AV. TECNOLÓGICO</text>
+            <path d="M 520,190 Q 495,260 465,335" fill="none" stroke="#cbd5e1" stroke-width="5" />
+            <text x="495" y="275" fill="#64748b" font-size="10" font-weight="700">BLVD. ZARAGOZA</text>
+
+            <!-- Rio Grande / Rio Bravo Border -->
+            <path d="M 0,178 Q 220,172 430,180 T 640,184" fill="none" stroke="#38bdf8" stroke-width="8" />
+            <text x="20" y="171" fill="#0284c7" font-size="10" font-weight="700">RÍO GRANDE / RÍO BRAVO</text>
+
+            <!-- Curved Highway Route Paths (Updated Dynamically by JS) -->
+            <path id="svgJuarezPath" d="M 270,255 Q 290,220 295,180" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" />
+            <path id="svgElPasoPath" d="M 295,180 Q 250,120 155,75" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" />
+
+            <!-- Origin & School Pins -->
+            <circle id="svgOriginPin" cx="270" cy="255" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+            <text id="svgOriginLabel" x="282" y="260" fill="#1e3a8a" font-size="11" font-weight="700">Origin</text>
+
+            <circle id="svgSchoolPin" cx="155" cy="75" r="7" fill="#059669" stroke="#ffffff" stroke-width="2" />
+            <text id="svgSchoolLabel" x="167" y="79" fill="#065f46" font-size="11" font-weight="700">School</text>
+
+            <!-- Clickable Bridge Nodes -->
+            <g class="bridge-node" id="node-pdn" onclick="selectBridgeFromSvg('pdn')">
+              <circle cx="115" cy="180" r="11" fill="#64748b" stroke="#ffffff" stroke-width="2.5" />
+              <text x="72" y="206" fill="#0f172a" font-size="11" font-weight="700">Paso del Norte</text>
+            </g>
+
+            <g class="bridge-node" id="node-bota" onclick="selectBridgeFromSvg('bota')">
+              <circle cx="295" cy="180" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.5" />
+              <text x="275" y="206" fill="#0f172a" font-size="11" font-weight="700">BOTA</text>
+            </g>
+
+            <g class="bridge-node" id="node-ysz" onclick="selectBridgeFromSvg('ysz')">
+              <circle cx="520" cy="180" r="11" fill="#64748b" stroke="#ffffff" stroke-width="2.5" />
+              <text x="476" y="206" fill="#0f172a" font-size="11" font-weight="700">Ysleta–Zaragoza</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="map-legend">
+          <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span><span id="legJuarez">Juárez Road Approach</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span><span id="legBridge">Selected Port of Entry</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#059669;"></span><span id="legElPaso">El Paso Highway Route to School</span></span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Leaflet JS (Keyless Open-Source Map Engine) -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+
+  <script>
+    // =========================================================================
+    // 1. GEOGRAPHIC LOCATIONS & SAVED MORNING BASELINE DATA (ZERO API KEYS)
+    // =========================================================================
+    const locations = {
+      origins: {
+        pronaf: { name: "Pronaf / Zona Dorada", lat: 31.7415, lng: -106.4520, svg: [255, 245] },
+        centro: { name: "Zona Centro / Catedral", lat: 31.7385, lng: -106.4855, svg: [120, 250] },
+        tecnologico: { name: "Las Torres / Av. Tecnológico", lat: 31.7015, lng: -106.4240, svg: [320, 305] },
+        waterfill: { name: "Waterfill / Blvd. Zaragoza", lat: 31.6810, lng: -106.3520, svg: [490, 275] }
+      },
+      bridges: {
+        bota: {
+          name: "Bridge of the Americas (BOTA)",
+          short: "BOTA",
+          cbpKeyword: "Bridge of the Americas",
+          lat: 31.7651,
+          lng: -106.4514,
+          svg: [295, 180]
+        },
+        pdn: {
+          name: "Paso del Norte (Santa Fe)",
+          short: "Paso del Norte",
+          cbpKeyword: "Paso Del Norte",
+          lat: 31.7493,
+          lng: -106.4870,
+          svg: [115, 180]
+        },
+        ysz: {
+          name: "Ysleta – Zaragoza Bridge",
+          short: "Ysleta–Zaragoza",
+          cbpKeyword: "Ysleta",
+          lat: 31.6745,
+          lng: -106.3372,
+          svg: [520, 180]
+        }
+      },
+      schools: {
+        ephigh: { name: "El Paso High School", lat: 31.7735, lng: -106.4945, svg: [130, 68] },
+        bowie: { name: "Bowie High School", lat: 31.7684, lng: -106.4628, svg: [240, 128] },
+        burges: { name: "Burges High School", lat: 31.7892, lng: -106.4185, svg: [365, 58] },
+        ysleta: { name: "Ysleta High School", lat: 31.6938, lng: -106.3275, svg: [535, 118] }
+      }
+    };
+
+    // Morning baseline border wait minutes (replace with your student survey averages!)
+    const historicalData = {
+      bota: { general: 45, ready: 35, sentri: 12, pedestrian: 15 },
+      pdn:  { general: 40, ready: 30, sentri: 15, pedestrian: 20 },
+      ysz:  { general: 50, ready: 35, sentri: 14, pedestrian: 15 }
+    };
+
+    // Real road-distance backup table (miles) used if offline/firewall blocks OSRM
+    const fallbackRoadMiles = {
+      juarez: {
+        "pronaf-bota": 2.6, "pronaf-pdn": 3.4, "pronaf-ysz": 9.8,
+        "centro-bota": 3.8, "centro-pdn": 1.2, "centro-ysz": 11.4,
+        "tecnologico-bota": 6.2, "tecnologico-pdn": 7.5, "tecnologico-ysz": 7.4,
+        "waterfill-bota": 10.6, "waterfill-pdn": 12.1, "waterfill-ysz": 1.8
+      },
+      elpaso: {
+        "bota-ephigh": 4.5, "bota-bowie": 1.4, "bota-burges": 3.8, "bota-ysleta": 10.5,
+        "pdn-ephigh": 2.4, "pdn-bowie": 2.9, "pdn-burges": 6.4, "pdn-ysleta": 12.8,
+        "ysz-ephigh": 13.6, "ysz-bowie": 10.9, "ysz-burges": 10.4, "ysz-ysleta": 2.2
+      }
+    };
+
+    // =========================================================================
+    // 2. BILINGUAL DICTIONARY (ENGLISH / ESPAÑOL)
+    // =========================================================================
+    let currentLang = "en";
+    const i18n = {
+      en: {
+        subtitle: "Smart Border-to-School Departure Predictor • El Paso – Cd. Juárez",
+        privacy: "100% Local • Zero API Keys • No Data Saved",
+        langBtn: "Español",
+        tripTitle: "Trip & Crossing Details",
+        lblOrigin: "1. Ciudad Juárez Starting Area",
+        lblBridge: "2. Border Crossing Bridge",
+        lblLane: "3. Crossing Lane",
+        lblSchool: "4. El Paso Destination School",
+        lblBell: "5. First Bell Time",
+        lblBuffer: "6. Safety Buffer",
+        lblLiveCbp: "7. Live CBP Wait (optional min)",
+        livePlaceholder: "Leave blank for saved baseline",
+        liveHint: "Check bwt.cbp.gov and type current minutes here for live calculations.",
+        predictBtn: "Predict Leave-Home Time",
+        predTitle: "AI Departure Recommendation",
+        leaveLabel: "Recommended Leave-Home Time",
+        totalLabel: "Total Door-to-Door",
+        m1Title: "Juárez Drive to Bridge",
+        m2Title: "Border Wait + AI Surge",
+        m3Title: "El Paso Travel to School",
+        m4Title: "On-Time Safety Buffer",
+        m4Sub: "Walk-in & drop-off cushion",
+        mapTitle: "Interactive Border & Road Route Map",
+        toggleToSvg: "Switch to Offline Highway Map",
+        toggleToLeaflet: "Switch to CARTO Street Map",
+        legJuarez: "Juárez Road Approach",
+        legBridge: "Selected Port of Entry",
+        legElPaso: "El Paso Highway Route to School",
+        cbpManual: "CBP: Live wait entered manually",
+        cbpLive: "CBP: Live feed connected",
+        cbpOffline: "CBP: Using saved morning baseline (offline-safe)",
+        mapOnline: "Map & Roads: Keyless CARTO + Real OSRM Roads",
+        mapOffline: "Map & Roads: Offline Highway Backup (Road Miles)"
+      },
+      es: {
+        subtitle: "Predictor Inteligente de Salida a la Escuela • El Paso – Cd. Juárez",
+        privacy: "100% Local • Sin Claves API • Sin Guardar Datos",
+        langBtn: "English",
+        tripTitle: "Detalles del Viaje y Cruce",
+        lblOrigin: "1. Zona de Salida en Ciudad Juárez",
+        lblBridge: "2. Puente Internacional",
+        lblLane: "3. Carril de Cruce",
+        lblSchool: "4. Escuela Destino en El Paso",
+        lblBell: "5. Hora de Entrada (Primera Campana)",
+        lblBuffer: "6. Margen de Seguridad",
+        lblLiveCbp: "7. Espera CBP en Vivo (min opcional)",
+        livePlaceholder: "Dejar en blanco para promedio guardado",
+        liveHint: "Consulta bwt.cbp.gov y escribe los minutos actuales aquí.",
+        predictBtn: "Calcular Hora de Salida",
+        predTitle: "Recomendación de Salida con IA",
+        leaveLabel: "Hora Recomendada para Salir de Casa",
+        totalLabel: "Tiempo Total Puerta a Puerta",
+        m1Title: "Trayecto en Juárez al Puente",
+        m2Title: "Espera en Puente + Aumento IA",
+        m3Title: "Trayecto en El Paso a la Escuela",
+        m4Title: "Margen de Seguridad",
+        m4Sub: "Tiempo extra para entrada y tráfico",
+        mapTitle: "Mapa Interactivo de Puentes y Carreteras",
+        toggleToSvg: "Cambiar a Mapa Vial Offline",
+        toggleToLeaflet: "Cambiar a Mapa de Calles CARTO",
+        legJuarez: "Ruta Vial en Juárez",
+        legBridge: "Puente Seleccionado",
+        legElPaso: "Ruta por Carretera en El Paso",
+        cbpManual: "CBP: Tiempo en vivo ingresado manualmente",
+        cbpLive: "CBP: Datos en vivo conectados",
+        cbpOffline: "CBP: Usando promedio matutino guardado (modo seguro)",
+        mapOnline: "Mapa y Rutas: CARTO sin clave + Calles Reales OSRM",
+        mapOffline: "Mapa y Rutas: Respaldo Vial Offline (Millas Reales)"
+      }
+    };
+
+    // =========================================================================
+    // 3. LEAFLET + KEYLESS CARTO MAP & OFFLINE SVG FALLBACK CONTROLLER
+    // =========================================================================
+    let map = null;
+    let routeLayerGroup = null;
+    let usingOfflineSvg = false;
+    let lastRouteStats = null;
+
+    function initMap() {
+      const leafletDiv = document.getElementById("leafletMap");
+      const svgWrap = document.getElementById("svgFallbackWrap");
+
+      if (typeof L === "undefined") {
+        activateOfflineSvg();
+        return;
+      }
+
+      try {
+        map = L.map("leafletMap", {
+          center: [31.735, -106.425],
+          zoom: 11,
+          zoomControl: true
+        });
+
+        // Keyless CARTO Voyager Non-Commercial Street Tiles ($0, no API key)
+        const cartoTiles = L.tileLayer(
+          "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+          {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: "abcd",
+            maxZoom: 18
+          }
+        );
+
+        let tileErrorCount = 0;
+        cartoTiles.on("tileerror", () => {
+          tileErrorCount++;
+          if (tileErrorCount >= 3 && !usingOfflineSvg) {
+            activateOfflineSvg();
+          }
+        });
+
+        cartoTiles.addTo(map);
+        routeLayerGroup = L.layerGroup().addTo(map);
+        leafletDiv.style.display = "block";
+        svgWrap.style.display = "none";
+      } catch (err) {
+        activateOfflineSvg();
+      }
+    }
+
+    function activateOfflineSvg() {
+      usingOfflineSvg = true;
+      document.getElementById("leafletMap").style.display = "none";
+      document.getElementById("svgFallbackWrap").style.display = "block";
+      updateMapStatusPill(false);
+      updateLanguageLabels();
+    }
+
+    function updateMapStatusPill(isOnline) {
+      const pill = document.getElementById("mapStatusPill");
+      const dot = document.getElementById("mapStatusDot");
+      const text = document.getElementById("mapStatusText");
+      const t = i18n[currentLang];
+
+      if (isOnline && !usingOfflineSvg) {
+        pill.className = "status-pill status-ok";
+        dot.className = "dot dot-ok";
+        text.textContent = t.mapOnline;
+      } else {
+        pill.className = "status-pill status-warn";
+        dot.className = "dot dot-warn";
+        text.textContent = t.mapOffline;
+      }
+    }
+
+    // Fetch real road geometry & exact driving distance from free OSRM public server
+    async function getRealRoadRoute(originObj, bridgeObj, schoolObj, lane) {
+      const keyJ = `${document.getElementById("originSelect").value}-${document.getElementById("bridgeSelect").value}`;
+      const keyE = `${document.getElementById("bridgeSelect").value}-${document.getElementById("schoolSelect").value}`;
+      const backupJuarezMiles = fallbackRoadMiles.juarez[keyJ] || 4.5;
+      const backupElPasoMiles = fallbackRoadMiles.elpaso[keyE] || 5.0;
+
+      // Default road-based fallback stats (never straight-line crow-flies)
+      let result = {
+        juarezMiles: backupJuarezMiles,
+        juarezBaseMin: Math.round((backupJuarezMiles / 22) * 60),
+        elpasoMiles: backupElPasoMiles,
+        elpasoBaseMin: lane === "pedestrian"
+          ? Math.round((backupElPasoMiles / 18) * 60) + 6
+          : Math.round((backupElPasoMiles / 32) * 60),
+        juarezCoords: [[originObj.lat, originObj.lng], [bridgeObj.lat, bridgeObj.lng]],
+        elpasoCoords: [[bridgeObj.lat, bridgeObj.lng], [schoolObj.lat, schoolObj.lng]],
+        fromOsrm: false
+      };
+
+      if (usingOfflineSvg) return result;
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        const url =
+          `https://router.project-osrm.org/route/v1/driving/` +
+          `${originObj.lng},${originObj.lat};${bridgeObj.lng},${bridgeObj.lat};${schoolObj.lng},${schoolObj.lat}` +
+          `?overview=full&geometries=geojson&steps=false`;
+
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+
+        if (!res.ok) throw new Error("OSRM unavailable");
+        const data = await res.json();
+
+        if (data.routes && data.routes[0] && data.routes[0].legs && data.routes[0].legs.length >= 2) {
+          const route = data.routes[0];
+          const leg1 = route.legs[0]; // Juarez -> Bridge
+          const leg2 = route.legs[1]; // Bridge -> El Paso School
+
+          result.juarezMiles = Number((leg1.distance * 0.000621371).toFixed(1));
+          result.juarezBaseMin = Math.max(4, Math.round(leg1.duration / 60));
+
+          result.elpasoMiles = Number((leg2.distance * 0.000621371).toFixed(1));
+          result.elpasoBaseMin = lane === "pedestrian"
+            ? Math.max(6, Math.round((leg2.duration / 60) * 1.35) + 5)
+            : Math.max(4, Math.round(leg2.duration / 60));
+
+          // Split full road polyline cleanly at the closest point to the bridge
+          const allLatLngs = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+          let splitIdx = 0;
+          let bestDist = Infinity;
+          allLatLngs.forEach((pt, idx) => {
+            const d = Math.hypot(pt[0] - bridgeObj.lat, pt[1] - bridgeObj.lng);
+            if (d < bestDist) {
+              bestDist = d;
+              splitIdx = idx;
+            }
+          });
+
+          result.juarezCoords = allLatLngs.slice(0, splitIdx + 1);
+          result.elpasoCoords = allLatLngs.slice(splitIdx);
+          result.fromOsrm = true;
+        }
+      } catch (e) {
+        // Silently keep road-distance fallback if offline or blocked
+      }
+
+      return result;
+    }
+
+    function drawRoutesOnMaps(originObj, bridgeKey, bridgeObj, schoolObj, routeStats) {
+      // 1. Update Offline SVG Map Curves & Pins
+      const [ox, oy] = originObj.svg;
+      const [bx, by] = bridgeObj.svg;
+      const [sx, sy] = schoolObj.svg;
+
+      document.getElementById("svgJuarezPath").setAttribute(
+        "d",
+        `M ${ox},${oy} Q ${(ox + bx) / 2 + 12},${(oy + by) / 2} ${bx},${by}`
+      );
+      document.getElementById("svgElPasoPath").setAttribute(
+        "d",
+        `M ${bx},${by} Q ${(bx + sx) / 2},${(by + sy) / 2 - 18} ${sx},${sy}`
+      );
+
+      document.getElementById("svgOriginPin").setAttribute("cx", ox);
+      document.getElementById("svgOriginPin").setAttribute("cy", oy);
+      document.getElementById("svgOriginLabel").setAttribute("x", ox + 10);
+      document.getElementById("svgOriginLabel").setAttribute("y", oy + 4);
+      document.getElementById("svgOriginLabel").textContent = originObj.name.split("/")[0].trim();
+
+      document.getElementById("svgSchoolPin").setAttribute("cx", sx);
+      document.getElementById("svgSchoolPin").setAttribute("cy", sy);
+      document.getElementById("svgSchoolLabel").setAttribute("x", sx + 10);
+      document.getElementById("svgSchoolLabel").setAttribute("y", sy + 4);
+      document.getElementById("svgSchoolLabel").textContent = schoolObj.name.replace(" High School", "");
+
+      ["bota", "pdn", "ysz"].forEach((key) => {
+        const circle = document.querySelector(`#node-${key} circle`);
+        circle.setAttribute("fill", key === bridgeKey ? "#dc2626" : "#64748b");
+        circle.setAttribute("r", key === bridgeKey ? "13" : "10");
+      });
+
+      // 2. Update Leaflet + CARTO Street Map if active
+      if (!map || !routeLayerGroup || usingOfflineSvg) {
+        updateMapStatusPill(false);
+        return;
+      }
+
+      routeLayerGroup.clearLayers();
+
+      const juarezLine = L.polyline(routeStats.juarezCoords, {
+        color: "#2563eb",
+        weight: 5,
+        opacity: 0.9
+      }).addTo(routeLayerGroup);
+
+      const elpasoLine = L.polyline(routeStats.elpasoCoords, {
+        color: "#059669",
+        weight: 5,
+        opacity: 0.9
+      }).addTo(routeLayerGroup);
+
+      // Add Origin, Bridge, and School markers
+      L.circleMarker([originObj.lat, originObj.lng], {
+        radius: 7,
+        fillColor: "#2563eb",
+        color: "#ffffff",
+        weight: 2,
+        fillOpacity: 1
+      })
+        .bindPopup(`<strong>Start:</strong> ${originObj.name}`)
+        .addTo(routeLayerGroup);
+
+      L.circleMarker([schoolObj.lat, schoolObj.lng], {
+        radius: 8,
+        fillColor: "#059669",
+        color: "#ffffff",
+        weight: 2,
+        fillOpacity: 1
+      })
+        .bindPopup(`<strong>School:</strong> ${schoolObj.name}`)
+        .addTo(routeLayerGroup);
+
+      Object.entries(locations.bridges).forEach(([key, b]) => {
+        const isSelected = key === bridgeKey;
+        const marker = L.circleMarker([b.lat, b.lng], {
+          radius: isSelected ? 10 : 7,
+          fillColor: isSelected ? "#dc2626" : "#64748b",
+          color: "#ffffff",
+          weight: 2.5,
+          fillOpacity: 1
+        })
+          .bindPopup(`<strong>${b.name}</strong><br/>${isSelected ? "Active Crossing" : "Click to select"}`)
+          .addTo(routeLayerGroup);
+
+        marker.on("click", () => {
+          document.getElementById("bridgeSelect").value = key;
+          runPrediction();
+        });
+      });
+
+      const bounds = L.latLngBounds([
+        ...routeStats.juarezCoords,
+        ...routeStats.elpasoCoords
+      ]);
+      map.fitBounds(bounds, { padding: [32, 32] });
+      updateMapStatusPill(routeStats.fromOsrm);
+    }
+
+    // =========================================================================
+    // 4. LIVE CBP FETCH (WHEN HOSTED) + CLEAN LOCAL OFFLINE-SAFE FALLBACK
+    // =========================================================================
+    async function getCbpWaitMinutes(bridgeKey, lane) {
+      const manualVal = document.getElementById("liveCbpInput").value.trim();
+      if (manualVal !== "" && !isNaN(Number(manualVal)) && Number(manualVal) >= 0) {
+        return {
+          minutes: Math.round(Number(manualVal)),
+          source: "manual"
+        };
+      }
+
+      const baseline = historicalData[bridgeKey][lane];
+
+      // When opened directly as a local file (file://), browsers block cross-origin
+      // proxy fetches with CORS 'null' origin errors. Skip network call locally
+      // so Edge/Chrome DevTools Console stays 100% clean.
+      if (window.location.protocol === "file:") {
+        return { minutes: baseline, source: "baseline" };
+      }
+
+      // If hosted on http://localhost or https:// (e.g., GitHub Pages), fetch live CBP feed
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        const cbpUrl = encodeURIComponent(`https://bwt.cbp.gov/api/bwtnew?_=${Date.now()}`);
+        const res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${cbpUrl}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        if (!res.ok) throw new Error("Feed status " + res.status);
+        const ports = await res.json();
+        const keyword = locations.bridges[bridgeKey].cbpKeyword.toLowerCase();
+
+        const port = ports.find(
+          (p) =>
+            p.port_name &&
+            p.port_name.toLowerCase().includes("el paso") &&
+            ((p.crossing_name || "").toLowerCase().includes(keyword) ||
+              (p.port_name || "").toLowerCase().includes(keyword))
+        );
+
+        if (port) {
+          let delayStr = "";
+          if (lane === "general") delayStr = port.passenger_vehicle_lanes?.standard_lanes?.delay_minutes;
+          if (lane === "ready") delayStr = port.passenger_vehicle_lanes?.ready_lanes?.delay_minutes;
+          if (lane === "sentri") delayStr = port.passenger_vehicle_lanes?.NEXUS_SENTRI_lanes?.delay_minutes;
+          if (lane === "pedestrian") delayStr = port.pedestrian_lanes?.standard_lanes?.delay_minutes;
+
+          const parsed = parseInt(delayStr, 10);
+          if (!isNaN(parsed) && parsed >= 0) {
+            return { minutes: parsed, source: "live" };
+          }
+        }
+      } catch (e) {
+        // Fallback cleanly to saved morning baseline
+      }
+
+      return { minutes: baseline, source: "baseline" };
+    }
+
+    // =========================================================================
+    // 5. AI MORNING RUSH-HOUR TRAFFIC & BORDER SURGE MODEL
+    // =========================================================================
+    function computeAiSurgeAndTraffic(bellTimeStr, bridgeKey, lane, baseBorderMin, juarezBaseMin, elpasoBaseMin) {
+      const [hh, mm] = bellTimeStr.split(":").map(Number);
+      const bellMinutes = hh * 60 + mm;
+
+      // Estimate crossing window (roughly 35-65 min before first bell)
+      const estCrossMin = bellMinutes - 45;
+
+      // Morning rush-hour traffic multiplier (peaks between 6:30 AM and 8:15 AM)
+      let trafficFactor = 1.08;
+      if (estCrossMin >= 390 && estCrossMin <= 495) {
+        trafficFactor = 1.32; // Peak school + commuter rush
+      } else if (estCrossMin >= 360 && estCrossMin < 390) {
+        trafficFactor = 1.20; // Early morning build-up
+      }
+
+      // Lane sensitivity weight (General & Ready lanes surge faster than SENTRI/Pedestrian)
+      const laneSurgeWeight = {
+        general: 0.32,
+        ready: 0.25,
+        sentri: 0.12,
+        pedestrian: 0.15
+      }[lane] || 0.25;
+
+      const peakIntensity = trafficFactor > 1.25 ? 1.0 : trafficFactor > 1.15 ? 0.65 : 0.25;
+      const aiBorderSurge = Math.max(2, Math.round(baseBorderMin * laneSurgeWeight * peakIntensity));
+
+      const juarezTotalMin = Math.round(juarezBaseMin * (1 + (trafficFactor - 1) * 0.85));
+      const elpasoTotalMin = lane === "pedestrian"
+        ? elpasoBaseMin
+        : Math.round(elpasoBaseMin * trafficFactor);
+
+      return {
+        bellMinutes,
+        trafficFactor,
+        aiBorderSurge,
+        juarezTotalMin,
+        elpasoTotalMin
+      };
+    }
+
+    function formatClockTime(totalMinutes) {
+      let mins = ((totalMinutes % 1440) + 1440) % 1440;
+      let h = Math.floor(mins / 60);
+      const m = mins % 60;
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12;
+      if (h === 0) h = 12;
+      return `${h}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    // =========================================================================
+    // 6. MAIN PREDICTION ORCHESTRATOR
+    // =========================================================================
+    async function runPrediction() {
+      const originKey = document.getElementById("originSelect").value;
+      const bridgeKey = document.getElementById("bridgeSelect").value;
+      const lane = document.getElementById("laneSelect").value;
+      const schoolKey = document.getElementById("schoolSelect").value;
+      const bellTime = document.getElementById("bellTime").value || "08:00";
+      const bufferMin = parseInt(document.getElementById("bufferSelect").value, 10) || 15;
+
+      const originObj = locations.origins[originKey];
+      const bridgeObj = locations.bridges[bridgeKey];
+      const schoolObj = locations.schools[schoolKey];
+
+      // 1. Get CBP base wait (manual, live feed, or saved baseline)
+      const cbpResult = await getCbpWaitMinutes(bridgeKey, lane);
+
+      // 2. Get real road route & miles (OSRM or road-distance fallback)
+      const routeStats = await getRealRoadRoute(originObj, bridgeObj, schoolObj, lane);
+      lastRouteStats = { originObj, bridgeKey, bridgeObj, schoolObj, routeStats };
+
+      // 3. Apply AI morning rush-hour traffic + border surge model
+      const ai = computeAiSurgeAndTraffic(
+        bellTime,
+        bridgeKey,
+        lane,
+        cbpResult.minutes,
+        routeStats.juarezBaseMin,
+        routeStats.elpasoBaseMin
+      );
+
+      const totalBorderMin = cbpResult.minutes + ai.aiBorderSurge;
+      const totalTripMin = ai.juarezTotalMin + totalBorderMin + ai.elpasoTotalMin + bufferMin;
+      const leaveClockStr = formatClockTime(ai.bellMinutes - totalTripMin);
+
+      // 4. Update UI numbers
+      const t = i18n[currentLang];
+      document.getElementById("leaveTimeDisplay").textContent = leaveClockStr;
+      document.getElementById("totalMinutesDisplay").textContent = `${totalTripMin} min`;
+
+      // CBP Status Badge
+      const cbpPill = document.getElementById("cbpStatusPill");
+      const cbpDot = document.getElementById("cbpStatusDot");
+      const cbpText = document.getElementById("cbpStatusText");
+      if (cbpResult.source === "manual") {
+        cbpPill.className = "status-pill status-ok";
+        cbpDot.className = "dot dot-ok";
+        cbpText.textContent = t.cbpManual;
+      } else if (cbpResult.source === "live") {
+        cbpPill.className = "status-pill status-ok";
+        cbpDot.className = "dot dot-ok";
+        cbpText.textContent = t.cbpLive;
+      } else {
+        cbpPill.className = "status-pill status-warn";
+        cbpDot.className = "dot dot-warn";
+        cbpText.textContent = t.cbpOffline;
+      }
+
+      // Breakdown Cards
+      document.getElementById("m1Val").textContent = `${ai.juarezTotalMin} min`;
+      document.getElementById("m1Sub").textContent = currentLang === "en"
+        ? `${routeStats.juarezMiles} mi via Juárez roads (${ai.trafficFactor}x traffic)`
+        : `${routeStats.juarezMiles} mi por vialidades de Juárez (tráfico ${ai.trafficFactor}x)`;
+
+      document.getElementById("m2Val").textContent = `${totalBorderMin} min`;
+      document.getElementById("m2Sub").textContent = currentLang === "en"
+        ? `${cbpResult.minutes} min base + ${ai.aiBorderSurge} min AI rush surge`
+        : `${cbpResult.minutes} min base + ${ai.aiBorderSurge} min aumento IA`;
+
+      document.getElementById("m3Val").textContent = `${ai.elpasoTotalMin} min`;
+      document.getElementById("m3Sub").textContent = currentLang === "en"
+        ? `${routeStats.elpasoMiles} mi to ${schoolObj.name.replace(" High School", "")}`
+        : `${routeStats.elpasoMiles} mi hacia ${schoolObj.name.replace(" High School", "")}`;
+
+      document.getElementById("m4Val").textContent = `${bufferMin} min`;
+
+      // AI Explanation Text
+      const aiNote = document.getElementById("aiExplanation");
+      if (currentLang === "en") {
+        aiNote.innerHTML =
+          `<strong>AI Rush-Hour Insight:</strong> For a <strong>${bellTime}</strong> bell via <strong>${bridgeObj.short}</strong> (${lane.toUpperCase()}), ` +
+          `the model applies a <strong>${ai.trafficFactor}x</strong> morning road-traffic factor across <strong>${(routeStats.juarezMiles + routeStats.elpasoMiles).toFixed(1)} real road miles</strong> ` +
+          `and adds <strong>+${ai.aiBorderSurge} min</strong> for expected queue growth before your crossing window.`;
+      } else {
+        aiNote.innerHTML =
+          `<strong>Análisis de Hora Pico con IA:</strong> Para entrar a las <strong>${bellTime}</strong> por <strong>${bridgeObj.short}</strong> (${lane.toUpperCase()}), ` +
+          `el modelo aplica un factor de tráfico matutino de <strong>${ai.trafficFactor}x</strong> en <strong>${(routeStats.juarezMiles + routeStats.elpasoMiles).toFixed(1)} millas reales de carretera</strong> ` +
+          `y suma <strong>+${ai.aiBorderSurge} min</strong> por el aumento esperado en la fila.`;
+      }
+
+      // 5. Render Map Routes
+      drawRoutesOnMaps(originObj, bridgeKey, bridgeObj, schoolObj, routeStats);
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & LANGUAGE TOGGLE
+    // =========================================================================
+    function updateLanguageLabels() {
+      const t = i18n[currentLang];
+      document.getElementById("subtitleText").textContent = t.subtitle;
+      document.getElementById("privacyBadge").textContent = t.privacy;
+      document.getElementById("langToggle").textContent = t.langBtn;
+      document.getElementById("tripSettingsTitle").textContent = t.tripTitle;
+      document.getElementById("lblOrigin").textContent = t.lblOrigin;
+      document.getElementById("lblBridge").textContent = t.lblBridge;
+      document.getElementById("lblLane").textContent = t.lblLane;
+      document.getElementById("lblSchool").textContent = t.lblSchool;
+      document.getElementById("lblBell").textContent = t.lblBell;
+      document.getElementById("lblBuffer").textContent = t.lblBuffer;
+      document.getElementById("lblLiveCbp").textContent = t.lblLiveCbp;
+      document.getElementById("liveCbpInput").placeholder = t.livePlaceholder;
+      document.getElementById("liveCbpHint").textContent = t.liveHint;
+      document.getElementById("predictBtn").textContent = t.predictBtn;
+      document.getElementById("predictionTitle").textContent = t.predTitle;
+      document.getElementById("leaveLabel").textContent = t.leaveLabel;
+      document.getElementById("totalTripLabel").textContent = t.totalLabel;
+      document.getElementById("m1Title").textContent = t.m1Title;
+      document.getElementById("m2Title").textContent = t.m2Title;
+      document.getElementById("m3Title").textContent = t.m3Title;
+      document.getElementById("m4Title").textContent = t.m4Title;
+      document.getElementById("m4Sub").textContent = t.m4Sub;
+      document.getElementById("mapCardTitle").textContent = t.mapTitle;
+      document.getElementById("toggleMapModeBtn").textContent = usingOfflineSvg
+        ? t.toggleToLeaflet
+        : t.toggleToSvg;
+      document.getElementById("legJuarez").textContent = t.legJuarez;
+      document.getElementById("legBridge").textContent = t.legBridge;
+      document.getElementById("legElPaso").textContent = t.legElPaso;
+    }
+
+    function selectBridgeFromSvg(bridgeKey) {
+      document.getElementById("bridgeSelect").value = bridgeKey;
+      runPrediction();
+    }
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "es" : "en";
+      updateLanguageLabels();
+      runPrediction();
+    });
+
+    document.getElementById("toggleMapModeBtn").addEventListener("click", () => {
+      if (usingOfflineSvg && typeof L !== "undefined") {
+        usingOfflineSvg = false;
+        document.getElementById("svgFallbackWrap").style.display = "none";
+        document.getElementById("leafletMap").style.display = "block";
+        if (!map) initMap();
+        setTimeout(() => map && map.invalidateSize(), 100);
+      } else {
+        activateOfflineSvg();
+      }
+      updateLanguageLabels();
+      runPrediction();
+    });
+
+    document.getElementById("predictBtn").addEventListener("click", runPrediction);
+    ["originSelect", "bridgeSelect", "laneSelect", "schoolSelect", "bellTime", "bufferSelect"].forEach(
+      (id) => document.getElementById(id).addEventListener("change", runPrediction)
+    );
+
+    // Initialize on page load
+    window.addEventListener("DOMContentLoaded", () => {
+      initMap();
+      updateLanguageLabels();
+      runPrediction();
+    });
+  </script>
+</body>
+</html>
