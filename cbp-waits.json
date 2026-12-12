@@ -1,10 +1,15 @@
 {
-  "updated_utc": "2026-12-12 18:00 UTC",
+  "updated_utc": "2026-12-12 18:40 UTC",
+  "retrieved_utc": "2026-12-12T18:40:12Z",
+  "updated_local": "2026-12-12 11:40 AM MST",
+  "source": "U.S. Customs and Border Protection",
+  "collection_interval_minutes": 5,
+  "history_retention_days": 365,
   "bota": {
-    "general": 70,
-    "ready": 68,
+    "general": 74,
+    "ready": 72,
     "sentri": null,
-    "pedestrian": 4
+    "pedestrian": 2
   },
   "pdn": {
     "general": 70,
@@ -14,8 +19,49 @@
   },
   "ysz": {
     "general": null,
-    "ready": 65,
-    "sentri": 1,
+    "ready": 60,
+    "sentri": 5,
     "pedestrian": 5
-  }
+  },
+  "lane_status": {
+    "bota": {
+      "general": "reported",
+      "ready": "reported",
+      "sentri": "unavailable",
+      "pedestrian": "reported"
+    },
+    "pdn": {
+      "general": "reported",
+      "ready": "reported",
+      "sentri": "reported",
+      "pedestrian": "reported"
+    },
+    "ysz": {
+      "general": "closed",
+      "ready": "reported",
+      "sentri": "reported",
+      "pedestrian": "reported"
+    }
+  },
+  "reported_times": {
+    "bota": {
+      "general": null,
+      "ready": null,
+      "sentri": null,
+      "pedestrian": null
+    },
+    "pdn": {
+      "general": null,
+      "ready": null,
+      "sentri": null,
+      "pedestrian": null
+    },
+    "ysz": {
+      "general": null,
+      "ready": null,
+      "sentri": null,
+      "pedestrian": null
+    }
+  },
+  "history_records": 35
 }
