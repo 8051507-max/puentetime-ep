@@ -1589,8 +1589,12 @@
       ysz:  { general: 50, ready: 35, sentri: 14, pedestrian: 15 }
     };
 
-    let cbpAutoLoaded = false;
     let cbpUpdatedUtc = "";
+    const cbpLaneAutoAvailable = {
+      bota: { general: false, ready: false, sentri: false, pedestrian: false },
+      pdn: { general: false, ready: false, sentri: false, pedestrian: false },
+      ysz: { general: false, ready: false, sentri: false, pedestrian: false }
+    };
     let historyFileLoaded = false;
 
     const fallbackRoadMiles = {
@@ -2209,15 +2213,17 @@
           ["bota", "pdn", "ysz"].forEach((bridgeKey) => {
             if (data[bridgeKey]) {
               ["general", "ready", "sentri", "pedestrian"].forEach((lane) => {
-                const val = Number(data[bridgeKey][lane]);
-                if (!isNaN(val) && val >= 0) {
+                const raw = data[bridgeKey][lane];
+                const val = Number(raw);
+                const isReported = raw !== null && raw !== undefined && raw !== "" && Number.isFinite(val) && val >= 0;
+                cbpLaneAutoAvailable[bridgeKey][lane] = isReported;
+                if (isReported) {
                   cbpWaitData[bridgeKey][lane] = Math.round(val);
                 }
               });
             }
           });
           cbpUpdatedUtc = typeof data.updated_utc === "string" ? data.updated_utc : "";
-          cbpAutoLoaded = true;
         }
       } catch (err) {
         // Fall back silently to saved baseline
@@ -2267,9 +2273,10 @@
         };
       }
 
+      const laneHasLiveValue = cbpLaneAutoAvailable[bridgeKey]?.[lane] === true;
       return {
         minutes: cbpWaitData[bridgeKey][lane],
-        source: cbpAutoLoaded ? "auto" : "baseline"
+        source: laneHasLiveValue ? "auto" : "baseline"
       };
     }
 
