@@ -614,7 +614,7 @@
     </div>
 
     <div class="header-actions">
-      <span class="privacy-pill" id="privacyBadge">100% Local • Zero API Keys • Addresses Never Saved</span>
+      <span class="privacy-pill" id="privacyBadge">No accounts • External map/routing services</span>
       <button class="lang-btn" id="langToggle" type="button">Español</button>
     </div>
   </header>
@@ -899,207 +899,48 @@
       return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));
     }
 
+    // PuenteTime 2.0: real observations only; provisional statistical forecast.
+    const epFormatter = new Intl.DateTimeFormat('en-US', {timeZone:'America/Denver', year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'});
+    function epParts(date) {
+      return Object.fromEntries(epFormatter.formatToParts(date).map(p=>[p.type,p.value]));
+    }
+    function epMinutes(date) { const p=epParts(date); return +p.hour*60 + +p.minute; }
+    function epBell(hh,mm,now=new Date()) {
+      const p=epParts(now); let wall=Date.UTC(+p.year,+p.month-1,+p.day,hh,mm);
+      function convert(w) { let t=w; for(let i=0;i<4;i++){const q=epParts(new Date(t)); t+=w-Date.UTC(+q.year,+q.month-1,+q.day,+q.hour,+q.minute);} return t; }
+      let t=convert(wall); if(t<=now.getTime()) t=convert(wall+86400000); return t;
+    }
     class HistoricalTrafficPredictor {
-      constructor(options = {}) {
-        this.halfLifeHours = options.halfLifeHours ?? 72;
-        this.minBucketSamples = options.minBucketSamples ?? 2;
-        this.history = [];
-      }
-
-      loadHistory(records = []) {
-        this.history = records
-          .filter(r => r && r.waitMinutes !== null && r.waitMinutes !== undefined && r.waitMinutes !== "")
-          .map((r) => ({
-            timestampMs: typeof r.timestampMs === "number"
-              ? r.timestampMs
-              : Date.parse(r.timestamp || r.updated_utc),
-            bridge: String(r.bridge || "").toLowerCase(),
-            lane: String(r.lane || "general").toLowerCase(),
-            waitMinutes: Number(r.waitMinutes)
-          }))
-          .filter(
-            (r) =>
-              Number.isFinite(r.timestampMs) &&
-              Number.isFinite(r.waitMinutes) &&
-              r.waitMinutes >= 0
-          )
-          .sort((a, b) => a.timestampMs - b.timestampMs);
-      }
-
-      _getMinutesOfDay(dateObj) {
-        return dateObj.getHours() * 60 + dateObj.getMinutes();
-      }
-
-      _getBucketIndex(minutesOfDay) {
-        return Math.floor((((minutesOfDay % 1440) + 1440) % 1440) / 15);
-      }
-
-      _isWeekday(dateObj) {
-        const day = dateObj.getDay();
-        return day >= 1 && day <= 5;
-      }
-
-      _circularBucketDistance(b1, b2) {
-        const diff = Math.abs(b1 - b2);
-        return Math.min(diff, 96 - diff);
-      }
-
-      _recencyWeight(ageMs) {
-        const ageHours = Math.max(0, ageMs / (1000 * 60 * 60));
-        return Math.pow(0.5, ageHours / this.halfLifeHours);
-      }
-
-      predict({ bridge, lane, targetTime, currentLiveWait = null, fallbackWait = 40 }) {
-        const targetDate = targetTime instanceof Date ? targetTime : new Date(targetTime);
-        const targetMs = targetDate.getTime();
-        const targetMinsOfDay = this._getMinutesOfDay(targetDate);
-        const targetBucket = this._getBucketIndex(targetMinsOfDay);
-        const targetIsWeekday = this._isWeekday(targetDate);
-
-        const matching = this.history.filter(
-          (rec) => rec.bridge === bridge.toLowerCase() && rec.lane === lane.toLowerCase()
-        );
-
-        let weightedSum = 0;
-        let totalWeight = 0;
-        let exactSlotCount = 0;
-        const absErrors = [];
-
-        for (const rec of matching) {
-          const recDate = new Date(rec.timestampMs);
-          const recBucket = this._getBucketIndex(this._getMinutesOfDay(recDate));
-          const recIsWeekday = this._isWeekday(recDate);
-
-          const bucketDist = this._circularBucketDistance(targetBucket, recBucket);
-          if (bucketDist > 8) continue;
-
-          const timeProximityWeight = Math.exp(-0.5 * Math.pow(bucketDist / 2.5, 2));
-          const dayTypeWeight = recIsWeekday === targetIsWeekday ? 1.0 : 0.35;
-          const ageWeight = this._recencyWeight(Math.abs(targetMs - rec.timestampMs));
-
-          const w = timeProximityWeight * dayTypeWeight * ageWeight;
-          if (w <= 1e-6) continue;
-
-          if (bucketDist <= 1 && recIsWeekday === targetIsWeekday) {
-            exactSlotCount++;
-          }
-
-          weightedSum += w * rec.waitMinutes;
-          totalWeight += w;
+      constructor(){this.history=[];}
+      loadHistory(records){
+        const seen=new Set(); this.history=[];
+        for(const r of records){
+          if(!r || typeof r.waitMinutes!=='number' || !Number.isFinite(r.waitMinutes) || r.waitMinutes<0 || r.waitMinutes>1440 || r.source==='simulated') continue;
+          const t=Date.parse(r.reported_utc || r.timestamp); if(!Number.isFinite(t)||t>Date.now()) continue;
+          const key=[r.bridge,r.lane,t].join('|'); if(seen.has(key)) continue; seen.add(key);
+          const p=epParts(new Date(t)); this.history.push({bridge:r.bridge,lane:r.lane,t,wait:r.waitMinutes,day:p.weekday,date:p.year+'-'+p.month+'-'+p.day,minute:+p.hour*60 + +p.minute,verified:r.timestamp_source==='cbp_reported'});
         }
-
-        const historicalEstimate = exactSlotCount >= this.minBucketSamples && totalWeight > 0 ? weightedSum / totalWeight : fallbackWait;
-
-        const minutesAhead = Math.max(0, (targetMs - Date.now()) / 60000);
-        const hasLive = currentLiveWait != null && Number.isFinite(Number(currentLiveWait));
-        const liveBlendAlpha = hasLive
-          ? Math.max(0.25, Math.min(0.85, Math.exp(-minutesAhead / 90)))
-          : 0;
-
-        const blendedBaseWait = hasLive
-          ? liveBlendAlpha * Number(currentLiveWait) + (1 - liveBlendAlpha) * historicalEstimate
-          : historicalEstimate;
-
-        const recentWindow = matching
-          .filter((r) => targetMs - r.timestampMs >= 0 && targetMs - r.timestampMs <= 90 * 60 * 1000)
-          .slice(-6);
-
-        let queueTrendMin = 0;
-        if (recentWindow.length >= 2) {
-          const first = recentWindow[0];
-          const last = recentWindow[recentWindow.length - 1];
-          const dtMins = Math.max(10, (last.timestampMs - first.timestampMs) / 60000);
-          const slopePerMin = Math.max(-0.25, Math.min(0.35, (last.waitMinutes - first.waitMinutes) / dtMins));
-          queueTrendMin = slopePerMin * Math.min(45, minutesAhead || 30);
+      }
+      predict({bridge,lane,targetTime,currentLiveWait=null,fallbackWait=40}){
+        const now=Date.now(), target=new Date(targetTime), p=epParts(target), minute=epMinutes(target);
+        const groups=new Map(); const matching=this.history.filter(r=>r.bridge===bridge&&r.lane===lane&&r.t<=now);
+        for(const r of matching){
+          const delta=Math.abs(r.minute-minute), dist=Math.min(delta,1440-delta); if(dist>90) continue;
+          const weekend=d=>d==='Sat'||d==='Sun';
+          const w=Math.exp(-0.5*(dist/35)**2)*Math.pow(0.5,(now-r.t)/86400000/45)*(r.day===p.weekday?1:weekend(r.day)===weekend(p.weekday)?0.45:0.12)*(r.verified?1:0.35);
+          const g=groups.get(r.date)||{sum:0,w:0,max:0}; g.sum+=w*r.wait; g.w+=w; g.max=Math.max(g.max,w); groups.set(r.date,g);
         }
-
-        let roadTrafficMultiplier = 1.05;
-        if (targetIsWeekday) {
-          if (targetMinsOfDay >= 405 && targetMinsOfDay <= 510) {
-            roadTrafficMultiplier = 1.32;
-          } else if (targetMinsOfDay >= 360 && targetMinsOfDay < 405) {
-            roadTrafficMultiplier = 1.18;
-          } else if (targetMinsOfDay > 510 && targetMinsOfDay <= 570) {
-            roadTrafficMultiplier = 1.14;
-          }
-        }
-
-        const predictedBorderWait = Math.max(0, Math.round(blendedBaseWait + queueTrendMin));
-
-        for (const rec of matching) {
-          const recDate = new Date(rec.timestampMs);
-          const dist = this._circularBucketDistance(
-            targetBucket,
-            this._getBucketIndex(this._getMinutesOfDay(recDate))
-          );
-          if (dist <= 4 && this._isWeekday(recDate) === targetIsWeekday) {
-            absErrors.push(Math.abs(rec.waitMinutes - historicalEstimate));
-          }
-        }
-
-        const mae =
-          absErrors.length >= 2
-            ? Math.max(4, Math.round(absErrors.reduce((a, b) => a + b, 0) / absErrors.length))
-            : Math.max(6, Math.round(predictedBorderWait * 0.18));
-
-        return {
-          predictedBorderWait,
-          historicalBaselineWait: Math.round(historicalEstimate),
-          queueAdjustmentMin: Math.round(queueTrendMin),
-          roadTrafficMultiplier: Number(roadTrafficMultiplier.toFixed(2)),
-          confidenceRangeMin: [
-            Math.max(0, predictedBorderWait - mae),
-            predictedBorderWait + mae
-          ],
-          sampleCount: matching.length,
-          exactSlotCount
-        };
+        const days=[...groups.values()].filter(g=>g.w>0); const enough=days.length>=5;
+        const historical=enough?days.reduce((a,g)=>a+g.sum/g.w*g.max,0)/days.reduce((a,g)=>a+g.max,0):fallbackWait;
+        const horizon=Math.max(0,(target-now)/60000); const live=currentLiveWait!==null&&Number.isFinite(currentLiveWait);
+        const alpha=live?Math.exp(-horizon/90):0;
+        const estimate=Math.max(0,Math.round(alpha*currentLiveWait+(1-alpha)*historical));
+        const roadTrafficMultiplier=p.weekday!=='Sat'&&p.weekday!=='Sun'?(minute>=405&&minute<=510?1.32:minute>=360&&minute<405?1.18:minute>510&&minute<=570?1.14:1.05):1.05;
+        return {predictedBorderWait:estimate,historicalBaselineWait:Math.round(historical),queueAdjustmentMin:0,roadTrafficMultiplier,sampleCount:matching.length,exactSlotCount:days.length,enough};
       }
     }
-
-    function buildSeedMorningHistory() {
-      const now = Date.now();
-      const hourMs = 3600 * 1000;
-      const dayMs = 24 * hourMs;
-      const seeds = [];
-
-      const offsetsHours = [
-        -1.5, -1.0, -0.5,
-        -24 - 1.5, -24 - 0.5,
-        -48 - 1.25, -48 - 0.25,
-        -72 - 1.0
-      ];
-
-      const baseByBridgeLane = {
-        bota: { general: 46, ready: 35, sentri: 12, pedestrian: 16 },
-        pdn:  { general: 42, ready: 31, sentri: 14, pedestrian: 21 },
-        ysz:  { general: 50, ready: 36, sentri: 13, pedestrian: 15 }
-      };
-
-      offsetsHours.forEach((hOffset, idx) => {
-        const ts = now + hOffset * hourMs;
-        const d = new Date(ts);
-        if (d.getDay() === 0) d.setTime(ts - 2 * dayMs);
-        if (d.getDay() === 6) d.setTime(ts - 1 * dayMs);
-
-        const wave = (idx % 3 - 1) * 4;
-        Object.entries(baseByBridgeLane).forEach(([bridge, lanes]) => {
-          Object.entries(lanes).forEach(([lane, base]) => {
-            seeds.push({
-              timestampMs: d.getTime(),
-              bridge,
-              lane,
-              waitMinutes: Math.max(3, base + wave)
-            });
-          });
-        });
-      });
-
-      return seeds;
-    }
-
-    const trafficPredictor = new HistoricalTrafficPredictor({ halfLifeHours: 72 });
-    trafficPredictor.loadHistory(buildSeedMorningHistory());
+    const trafficPredictor=new HistoricalTrafficPredictor();
+    let reportedTimes={}, laneStatuses={};
 
     // =========================================================================
     // 1. ALL EL PASO COUNTY SCHOOL DISTRICTS & CAMPUSES (230+ SCHOOLS)
@@ -1622,7 +1463,7 @@
     const i18n = {
       en: {
         subtitle: "Smart Border-to-School Departure Predictor • El Paso – Cd. Juárez",
-        privacy: "100% Local • Zero API Keys • Addresses Never Saved",
+        privacy: "No accounts • External map/routing services",
         langBtn: "Español",
         tripTitle: "Trip & Crossing Details",
         lblOrigin: "1. Ciudad Juárez Starting Location",
@@ -1683,7 +1524,7 @@
       },
       es: {
         subtitle: "Predictor Inteligente de Salida a la Escuela • El Paso – Cd. Juárez",
-        privacy: "100% Local • Sin Claves API • Direcciones No Guardadas",
+        privacy: "Sin cuentas • Servicios externos de mapas y rutas",
         langBtn: "English",
         tripTitle: "Detalles del Viaje y Cruce",
         lblOrigin: "1. Punto de Salida en Ciudad Juárez",
@@ -2009,7 +1850,7 @@
       } else if (source === "auto") {
         pill.className = "status-pill status-ok";
         dot.className = "dot dot-ok";
-        text.textContent = t.cbpAuto(cbpUpdatedUtc);
+        text.textContent = t.cbpAuto(reportedTimes[document.getElementById("bridgeSelect").value]?.[document.getElementById("laneSelect").value] || "");
       } else {
         pill.className = "status-pill status-warn";
         dot.className = "dot dot-warn";
@@ -2230,6 +2071,7 @@
               });
             }
           });
+          reportedTimes = data.reported_times || {}; laneStatuses = data.lane_status || {};
           cbpUpdatedUtc = typeof data.updated_utc === "string" ? data.updated_utc : "";
         }
       } catch (err) {
@@ -2240,13 +2082,13 @@
         const histRes = await fetch(`./cbp-history.json?t=${Date.now()}`, { cache: "no-store" });
         if (histRes.ok) {
           const histData = await histRes.json();
-          if (Array.isArray(histData) && histData.length > 0) {
+          if (Array.isArray(histData) ) {
             trafficPredictor.loadHistory(histData);
             historyFileLoaded = true;
           }
         }
       } catch (err) {
-        // Keep seeded morning history if cbp-history.json is not present yet
+        // Keep last successfully loaded real history; never seed simulated records.
       }
     }
 
@@ -2280,7 +2122,8 @@
         };
       }
 
-      const age = Date.now() - Date.parse(cbpUpdatedUtc.replace(" UTC", "Z").replace(" ", "T"));
+      const reported = reportedTimes[bridgeKey]?.[lane];
+      const age = Date.now() - Date.parse(reported || "");
       const laneHasLiveValue = cbpLaneAutoAvailable[bridgeKey]?.[lane] === true && age >= -60000 && age <= 90 * 60000;
       return {
         minutes: laneHasLiveValue ? cbpWaitData[bridgeKey][lane] : cbpBaseline[bridgeKey][lane],
@@ -2309,43 +2152,21 @@
       const [hh, mm] = bellTimeStr.split(":").map(Number);
       const bellMinutes = hh * 60 + mm;
 
-      const now = new Date();
-      const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
-      if (targetDate <= now) targetDate.setDate(targetDate.getDate() + 1);
-      const estBridgeArrivalOffset = Math.round(elpasoBaseMin + baseBorderMin + bufferMin);
-      targetDate.setMinutes(targetDate.getMinutes() - estBridgeArrivalOffset);
-
-
-      const histPred = trafficPredictor.predict({
-        bridge: bridgeKey,
-        lane,
-        targetTime: targetDate,
-        currentLiveWait: hasLiveWait ? baseBorderMin : null,
-        fallbackWait: baseBorderMin
-      });
-
-      const trafficFactor = histPred.roadTrafficMultiplier;
-      const juarezTotalMin = Math.round(juarezBaseMin * (1 + (trafficFactor - 1) * 0.85));
-      const elpasoTotalMin = lane === "pedestrian"
-        ? elpasoBaseMin
-        : Math.round(elpasoBaseMin * trafficFactor);
-
-      const totalBorderMin = histPred.predictedBorderWait;
-      const [rangeLow, rangeHigh] = histPred.confidenceRangeMin;
-
-      return {
-        bellMinutes,
-        trafficFactor,
-        totalBorderMin,
-        baseBorderMin,
-        historicalBaselineWait: histPred.historicalBaselineWait,
-        queueAdjustmentMin: histPred.queueAdjustmentMin,
-        rangeLow,
-        rangeHigh,
-        sampleCount: histPred.sampleCount,
-        juarezTotalMin,
-        elpasoTotalMin
-      };
+      const bell = epBell(hh,mm);
+      // Search candidate bridge arrival times; choose latest feasible departure.
+      let best=null;
+      for(let offset=0;offset<=1800;offset+=5){
+        const arrival=bell-offset*60000;
+        const h=trafficPredictor.predict({bridge:bridgeKey,lane,targetTime:new Date(arrival),currentLiveWait:hasLiveWait?baseBorderMin:null,fallbackWait:baseBorderMin});
+        const factor=h.roadTrafficMultiplier;
+        const j=Math.round(juarezBaseMin*(1+(factor-1)*0.85));
+        const e=lane==='pedestrian'?elpasoBaseMin:Math.round(elpasoBaseMin*factor);
+        if(offset<h.predictedBorderWait+e+bufferMin) continue;
+        const depart=arrival-j*60000;
+        if(!best||depart>best.depart) best={bellMinutes,depart,bell,trafficFactor:factor,totalBorderMin:h.predictedBorderWait,baseBorderMin,historicalBaselineWait:h.historicalBaselineWait,queueAdjustmentMin:0,sampleCount:h.sampleCount,days:h.exactSlotCount,enough:h.enough,juarezTotalMin:j,elpasoTotalMin:e};
+        if(best && arrival<best.depart) break;
+      }
+      return best;
     }
 
     function formatClockTime(totalMinutes) {
@@ -2391,11 +2212,13 @@
         hasLiveWait: cbpResult.source !== "baseline"
       });
 
-      const totalTripMin = pred.juarezTotalMin + pred.totalBorderMin + pred.elpasoTotalMin + bufferMin;
-      const leaveClockStr = formatClockTime(pred.bellMinutes - totalTripMin);
+      const totalTripMin = pred ? Math.round((pred.bell-pred.depart)/60000) : 0;
+      const closed = laneStatuses[bridgeKey]?.[lane] === 'closed';
+      const leaveClockStr = pred && !closed ? new Intl.DateTimeFormat(currentLang==='en'?'en-US':'es-MX',{timeZone:'America/Denver',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(pred.depart)) : '—';
+      if(!pred){document.getElementById('leaveTimeDisplay').textContent='—'; return;}
 
       document.getElementById("leaveTimeDisplay").textContent = leaveClockStr;
-      document.getElementById("totalMinutesDisplay").textContent = `${totalTripMin} min`;
+      document.getElementById("totalMinutesDisplay").textContent = closed ? "—" : `${totalTripMin} min`;
       updateCbpStatusPill(cbpResult.source);
 
       document.getElementById("m1Val").textContent = `${pred.juarezTotalMin} min`;
@@ -2404,10 +2227,7 @@
         : `${routeStats.juarezMiles} mi por vialidades de Juárez (tráfico ${pred.trafficFactor}x)`;
 
       document.getElementById("m2Val").textContent = `${pred.totalBorderMin} min`;
-      document.getElementById("m2Sub").textContent = currentLang === "en"
-        ? `Hist. ~${pred.historicalBaselineWait}m • Range ${pred.rangeLow}–${pred.rangeHigh}m`
-        : `Hist. ~${pred.historicalBaselineWait}m • Rango ${pred.rangeLow}–${pred.rangeHigh}m`;
-
+      document.getElementById("m2Sub").textContent = currentLang==='en' ? `${pred.days} historical days • unvalidated estimate` : `${pred.days} días históricos • estimación sin validar`;
       document.getElementById("m3Val").textContent = `${pred.elpasoTotalMin} min`;
       const shortSchool = schoolObj.name.replace(" High School", "").replace(" Elementary", "");
       document.getElementById("m3Sub").textContent = currentLang === "en"
@@ -2416,22 +2236,11 @@
 
       document.getElementById("m4Val").textContent = `${bufferMin} min`;
 
-      const histModeLabel = historyFileLoaded
-        ? (currentLang === "en" ? "saved repo history" : "historial guardado")
-        : (currentLang === "en" ? "simulated morning history" : "historial matutino simulado");
-
-      const aiNote = document.getElementById("aiExplanation");
-      if (currentLang === "en") {
-        aiNote.innerHTML =
-          `<strong>AI Rush-Hour & History Insight:</strong> For an <strong>${bellTime}</strong> bell to <strong>${escapeHtml(schoolObj.name)}</strong> via <strong>${bridgeObj.short}</strong> (${lane.toUpperCase()}), ` +
-          `the predictor blends current wait (<strong>${pred.baseBorderMin}m</strong>) with <strong>${histModeLabel}</strong> (<strong>~${pred.historicalBaselineWait}m</strong>) ` +
-          `for a <strong>${pred.totalBorderMin}m</strong> border estimate (typical range <strong>${pred.rangeLow}–${pred.rangeHigh}m</strong>) and a <strong>${pred.trafficFactor}x</strong> morning road factor across <strong>${(routeStats.juarezMiles + routeStats.elpasoMiles).toFixed(1)} road miles</strong>.`;
-      } else {
-        aiNote.innerHTML =
-          `<strong>Análisis de Hora Pico e Historial con IA:</strong> Para entrar a las <strong>${bellTime}</strong> en <strong>${escapeHtml(schoolObj.name)}</strong> por <strong>${bridgeObj.short}</strong> (${lane.toUpperCase()}), ` +
-          `el modelo combina la espera actual (<strong>${pred.baseBorderMin}m</strong>) con el <strong>${histModeLabel}</strong> (<strong>~${pred.historicalBaselineWait}m</strong>) ` +
-          `para estimar <strong>${pred.totalBorderMin}m</strong> en el puente (rango típico <strong>${pred.rangeLow}–${pred.rangeHigh}m</strong>) y un factor vial matutino de <strong>${pred.trafficFactor}x</strong> en <strong>${(routeStats.juarezMiles + routeStats.elpasoMiles).toFixed(1)} millas de carretera</strong>.`;
-      }
+      const aiNote=document.getElementById('aiExplanation');
+      const report=reportedTimes[bridgeKey]?.[lane] || '—';
+      aiNote.textContent=currentLang==='en' ?
+        `${closed?'Lane reported closed. No departure recommendation. ':''}${pred.depart<Date.now()?'Estimated departure has already passed. ':''}Border forecast: ${pred.totalBorderMin} min. ${pred.enough?'Historical estimate from real observations.':'Insufficient comparable historical days; provisional baseline used.'} Input: ${cbpResult.source}; CBP report UTC: ${report}. Road times are estimates, not live traffic. ${lane==='pedestrian'?'Pedestrian mode assumes vehicle pickup after crossing; walking route not verified. ':''}No validated accuracy or arrival guarantee.` :
+        `${closed?'Carril reportado cerrado. Sin recomendación de salida. ':''}${pred.depart<Date.now()?'La hora estimada de salida ya pasó. ':''}Pronóstico fronterizo: ${pred.totalBorderMin} min. ${pred.enough?'Estimación con observaciones reales.':'Historial insuficiente; referencia provisional.'} Fuente: ${cbpResult.source}; reporte CBP UTC: ${report}. Tiempos viales estimados, sin tráfico en vivo. ${lane==='pedestrian'?'Modo peatonal supone recogida en vehículo; ruta a pie sin verificar. ':''}Sin precisión validada ni garantía de llegada.`;
 
       drawRoutesOnMaps(originObj, bridgeKey, bridgeObj, schoolObj, routeStats);
     }
@@ -2571,7 +2380,7 @@
       await loadAutomatedCbpFeed();
       updateLanguageLabels();
       runPrediction();
-      setInterval(async () => { await loadAutomatedCbpFeed(); runPrediction(); }, 5 * 60 * 1000);
+      setInterval(async () => { await loadAutomatedCbpFeed(); runPrediction(); }, 60 * 1000);
     });
   </script>
 </body>
