@@ -16,8 +16,6 @@ concurrency:
 jobs:
   fetch-cbp:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -25,545 +23,97 @@ jobs:
       - name: Fetch El Paso CBP Wait Times
         run: |
           python3 - << 'EOF'
-          import json
-          import os
-          import time
-          import urllib.error
-          import urllib.request
-
+          import json, os, re, time, urllib.request, urllib.error
           from datetime import datetime, timezone, timedelta
           from zoneinfo import ZoneInfo
-
-          URL = "https://bwt.cbp.gov/api/waittimes"
-
-          HISTORY_DAYS = 365
-          MAX_RETRIES = 3
-
-          EL_PASO = ZoneInfo("America/Denver")
-
-          PORT_MAP = {
-              "240201": "bota",
-              "240202": "pdn",
-              "240203": "ysz",
-          }
-
-          BRIDGES = ("bota", "pdn", "ysz")
-          LANES = ("general", "ready", "sentri", "pedestrian")
-
-          waits = {
-              bridge: {lane: None for lane in LANES}
-              for bridge in BRIDGES
-          }
-
-          lane_status = {
-              bridge: {lane: "unknown" for lane in LANES}
-              for bridge in BRIDGES
-          }
-
-          reported_times = {
-              bridge: {lane: None for lane in LANES}
-              for bridge in BRIDGES
-          }
-
-          now_dt = datetime.now(timezone.utc)
-          now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-
-          def parse_timestamp(value):
-              if not value:
-                  return None
-
+          URL='https://bwt.cbp.gov/api/waittimes'
+          PORTS={'240201':'bota','240202':'pdn','240203':'ysz'}
+          TZ=ZoneInfo('America/Denver')
+          LANES=('general','ready','sentri','pedestrian')
+          def iso(dt): return dt.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+          def parse(s):
               try:
-                  dt = datetime.fromisoformat(
-                      str(value).replace("Z", "+00:00")
-                  )
-
-                  if dt.tzinfo is None:
-                      return None
-
-                  return dt.astimezone(timezone.utc)
-
-              except (ValueError, TypeError):
-                  return None
-
-          def get_reported_time(port, lane):
-              if not isinstance(lane, dict):
-                  return None
-
-              date_value = str(port.get("date") or "").strip()
-
-              time_value = str(
-                  lane.get("update_time") or ""
-              ).strip()
-
-              if not date_value or not time_value:
-                  return None
-
-              combined = f"{date_value} {time_value}"
-
-              formats = (
-                  "%m/%d/%Y %I:%M %p",
-                  "%m/%d/%Y %I:%M:%S %p",
-                  "%m/%d/%Y %H:%M",
-                  "%m/%d/%Y %H:%M:%S",
-                  "%Y-%m-%d %I:%M %p",
-                  "%Y-%m-%d %H:%M",
-                  "%Y-%m-%d %H:%M:%S",
-              )
-
-              for fmt in formats:
+                  d=datetime.fromisoformat(s.replace('Z','+00:00'))
+                  return d if d.tzinfo else None
+              except (AttributeError,ValueError,TypeError): return None
+          def report_time(port,lane,now):
+              raw=str(lane.get('update_time') or '').strip()
+              m=re.fullmatch(r'(?:At\s+)?(Noon|Midnight|\d{1,2}:\d{2}(?::\d{2})?\s*[ap]m)\s*(MST|MDT|MT)?',raw,re.I)
+              if not m: return None
+              clock=m[1].lower(); clock={'noon':'12:00 pm','midnight':'12:00 am'}.get(clock,clock)
+              clock=re.sub(r'\s*([ap]m)$',r' \1',clock)
+              try:
+                  d=datetime.strptime(str(port.get('date'))+' '+clock,'%m/%d/%Y '+('%I:%M:%S %p' if clock.count(':')==2 else '%I:%M %p'))
+              except ValueError: return None
+              # A report clock later than the port clock may refer to yesterday.
+              try:
+                  port_clock=datetime.strptime(str(port.get('date'))+' '+str(port.get('time')),'%m/%d/%Y %H:%M:%S')
+                  if d>port_clock+timedelta(minutes=5): d-=timedelta(days=1)
+              except ValueError: pass
+              zone=(m[2] or '').upper()
+              z=timezone(timedelta(hours=-7 if zone=='MST' else -6)) if zone in ('MST','MDT') else TZ
+              d=d.replace(tzinfo=z).astimezone(timezone.utc)
+              return iso(d) if d<=now+timedelta(minutes=5) else None
+          def save(path,data):
+              with open(path+'.tmp','w') as f: json.dump(data,f,indent=2 if path=='cbp-waits.json' else None,allow_nan=False)
+              os.replace(path+'.tmp',path)
+          def main():
+              req=urllib.request.Request(URL,headers={'User-Agent':'PuenteTimeEP-StudentProject/2.1','Accept':'application/json'})
+              for attempt in range(3):
                   try:
-                      local_dt = datetime.strptime(
-                          combined, fmt
-                      ).replace(tzinfo=EL_PASO)
-
-                      utc_dt = local_dt.astimezone(
-                          timezone.utc
-                      )
-
-                      if utc_dt > now_dt + timedelta(minutes=5):
-                          return None
-
-                      return utc_dt.strftime(
-                          "%Y-%m-%dT%H:%M:%SZ"
-                      )
-
-                  except ValueError:
-                      continue
-
-              return None
-
-          def parse_lane(lane_obj):
-              if not isinstance(lane_obj, dict):
-                  return None, "unavailable"
-
-              raw = str(
-                  lane_obj.get("delay_minutes") or ""
-              ).strip()
-
-              if lane_obj.get("delay_minutes") == 0:
-                  raw = "0"
-
-              status_text = str(
-                  lane_obj.get("operational_status") or ""
-              ).strip().lower()
-
-              raw_lower = raw.lower()
-
-              if (
-                  "closed" in status_text
-                  or "closed" in raw_lower
-                  or "not operational" in status_text
-              ):
-                  return None, "closed"
-
-              if raw.isdigit():
-                  value = int(raw)
-
-                  if 0 <= value <= 1440:
-                      return value, "reported"
-
-                  return None, "invalid"
-
-              if "pending" in raw_lower or "pending" in status_text:
-                  return None, "pending"
-
-              return None, "unavailable"
-
-          def write_json_atomic(path, data, indent=None):
-              temp_path = path + ".tmp"
-
-              with open(temp_path, "w", encoding="utf-8") as f:
-                  json.dump(
-                      data,
-                      f,
-                      indent=indent,
-                      ensure_ascii=False,
-                      allow_nan=False
-                  )
-
-              os.replace(temp_path, path)
-
-          # ---------------------------------------
-          # Retrieve official CBP information
-          # ---------------------------------------
-
-          req = urllib.request.Request(
-              URL,
-              headers={
-                  "User-Agent": "PuenteTimeEP-StudentProject/2.0",
-                  "Accept": "application/json",
-              }
-          )
-
-          ports = None
-
-          for attempt in range(MAX_RETRIES):
-              try:
-                  with urllib.request.urlopen(
-                      req, timeout=20
-                  ) as response:
-
-                      ports = json.loads(
-                          response.read().decode("utf-8")
-                      )
-
-                  print("CBP connection successful.")
-                  break
-
-              except (
-                  urllib.error.URLError,
-                  TimeoutError,
-                  json.JSONDecodeError
-              ) as error:
-
-                  print(
-                      f"Attempt {attempt + 1} failed: {error}"
-                  )
-
-                  if attempt == MAX_RETRIES - 1:
-                      raise
-
-                  time.sleep(2 * (attempt + 1))
-
-          if not isinstance(ports, list):
-              raise RuntimeError(
-                  "Unexpected CBP response format."
-              )
-
-          now_dt = datetime.now(timezone.utc)
-          now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-
-          # ---------------------------------------
-          # Extract El Paso bridge information
-          # ---------------------------------------
-
-          found_ports = set()
-
-          for port in ports:
-
-              if not isinstance(port, dict):
-                  continue
-
-              port_number = str(
-                  port.get("port_number", "")
-              ).strip()
-
-              if port_number not in PORT_MAP:
-                  continue
-
-              bridge = PORT_MAP[port_number]
-              found_ports.add(bridge)
-
-              pv = port.get("passenger_vehicle_lanes") or {}
-              ped = port.get("pedestrian_lanes") or {}
-
-              lane_objects = {
-                  "general": pv.get("standard_lanes"),
-                  "ready": pv.get("ready_lanes"),
-                  "sentri": pv.get("NEXUS_SENTRI_lanes"),
-                  "pedestrian": ped.get("standard_lanes"),
-              }
-
-              for lane, lane_obj in lane_objects.items():
-
-                  value, status = parse_lane(lane_obj)
-
-                  waits[bridge][lane] = value
-                  lane_status[bridge][lane] = status
-
-                  reported_times[bridge][lane] = (
-                      get_reported_time(port, lane_obj)
-                  )
-
-          missing_ports = set(BRIDGES) - found_ports
-
-          if missing_ports:
-              raise RuntimeError(
-                  "Missing expected CBP ports: "
-                  + ", ".join(sorted(missing_ports))
-              )
-
-          # ---------------------------------------
-          # Load existing historical information
-          # ---------------------------------------
-
-          history = []
-
-          if os.path.exists("cbp-history.json"):
-
-              try:
-                  with open(
-                      "cbp-history.json",
-                      "r",
-                      encoding="utf-8"
-                  ) as f:
-
-                      history = json.load(f)
-
-              except (OSError, json.JSONDecodeError) as error:
-
-                  raise RuntimeError(
-                      "Historical database could not be read. "
-                      "Existing data has been preserved."
-                  ) from error
-
-              if not isinstance(history, list):
-                  raise RuntimeError(
-                      "Invalid historical database format."
-                  )
-
-          # ---------------------------------------
-          # Validate and deduplicate history
-          # ---------------------------------------
-
-          cutoff = now_dt - timedelta(days=HISTORY_DAYS)
-
-          clean_history = []
-          existing_keys = set()
-          latest_by_lane = {}
-
-          for record in history:
-
-              if not isinstance(record, dict):
-                  continue
-
-              bridge = record.get("bridge")
-              lane = record.get("lane")
-              wait = record.get("waitMinutes")
-
-              timestamp = parse_timestamp(
-                  record.get("timestamp")
-              )
-
-              if bridge not in BRIDGES:
-                  continue
-
-              if lane not in LANES:
-                  continue
-
-              if type(wait) not in (int, float):
-                  continue
-
-              if not 0 <= wait <= 1440:
-                  continue
-
-              if timestamp is None:
-                  continue
-
-              if timestamp < cutoff:
-                  continue
-
-              if timestamp > now_dt + timedelta(minutes=5):
-                  continue
-
-              reported = parse_timestamp(
-                  record.get("reported_utc")
-              )
-
-              effective_time = reported or timestamp
-
-              key = (
-                  bridge,
-                  lane,
-                  effective_time.isoformat(),
-              )
-
-              if key in existing_keys:
-                  continue
-
-              existing_keys.add(key)
-              clean_history.append(record)
-
-              lane_key = (bridge, lane)
-              previous = latest_by_lane.get(lane_key)
-
-              if (
-                  previous is None
-                  or effective_time > previous["time"]
-              ):
-
-                  latest_by_lane[lane_key] = {
-                      "time": effective_time,
-                      "wait": wait,
-                  }
-
-          # ---------------------------------------
-          # Add new independent observations
-          # ---------------------------------------
-
-          added = 0
-          skipped = 0
-
-          for bridge in BRIDGES:
-
-              for lane in LANES:
-
-                  wait = waits[bridge][lane]
-
-                  if wait is None:
-                      continue
-
-                  reported_iso = reported_times[bridge][lane]
-
-                  reported_dt = parse_timestamp(
-                      reported_iso
-                  )
-
-                  if reported_dt is not None:
-
-                      observation_dt = reported_dt
-                      timestamp_source = "cbp_reported"
-
-                  else:
-
-                      observation_dt = now_dt
-                      timestamp_source = "retrieval"
-
-                      previous = latest_by_lane.get(
-                          (bridge, lane)
-                      )
-
-                      # Conservative fallback:
-                      # Avoid recording identical readings
-                      # every five minutes when CBP's original
-                      # reporting timestamp is unavailable.
-
-                      if previous is not None:
-
-                          elapsed = (
-                              now_dt - previous["time"]
-                          ).total_seconds()
-
-                          if (
-                              previous["wait"] == wait
-                              and elapsed < 3600
-                          ):
-
-                              skipped += 1
-                              continue
-
-                  if observation_dt < cutoff:
-                      skipped += 1
-                      continue
-
-                  key = (
-                      bridge,
-                      lane,
-                      observation_dt.isoformat(),
-                  )
-
-                  if key in existing_keys:
-                      skipped += 1
-                      continue
-
-                  record = {
-                      "timestamp": observation_dt.strftime(
-                          "%Y-%m-%dT%H:%M:%SZ"
-                      ),
-                      "bridge": bridge,
-                      "lane": lane,
-                      "waitMinutes": wait,
-                      "reported_utc": reported_iso,
-                      "retrieved_utc": now_iso,
-                      "timestamp_source": timestamp_source,
-                      "source": "CBP",
-                  }
-
-                  clean_history.append(record)
-                  existing_keys.add(key)
-
-                  added += 1
-
-          # ---------------------------------------
-          # Prepare current wait-time information
-          # ---------------------------------------
-
-          output = {
-              "updated_utc": now_dt.strftime(
-                  "%Y-%m-%d %H:%M UTC"
-              ),
-
-              "retrieved_utc": now_iso,
-
-              "updated_local": now_dt.astimezone(
-                  EL_PASO
-              ).strftime("%Y-%m-%d %I:%M %p %Z"),
-
-              "source": "U.S. Customs and Border Protection",
-
-              "collection_interval_minutes": 5,
-
-              "history_retention_days": HISTORY_DAYS,
-
-              **waits,
-
-              "lane_status": lane_status,
-
-              "reported_times": reported_times,
-
-              "history_records": len(clean_history),
-          }
-
-          # ---------------------------------------
-          # Save validated data
-          # ---------------------------------------
-
-          clean_history.sort(
-              key=lambda record: record["timestamp"]
-          )
-
-          write_json_atomic(
-              "cbp-history.json",
-              clean_history
-          )
-
-          write_json_atomic(
-              "cbp-waits.json",
-              output,
-              indent=2
-          )
-
-          # ---------------------------------------
-          # Workflow diagnostic information
-          # ---------------------------------------
-
-          print("-----------------------------------")
-          print("PuenteTime EP Data Collection")
-          print("-----------------------------------")
-          print(f"Retrieved UTC: {now_iso}")
-          print(f"New observations: {added}")
-          print(f"Duplicates skipped: {skipped}")
-          print(f"Historical records: {len(clean_history)}")
-          print(f"Retention period: {HISTORY_DAYS} days")
-
-          for bridge in BRIDGES:
-
-              print(f"\nBridge: {bridge}")
-
-              for lane in LANES:
-
-                  print(
-                      f"  {lane}: "
-                      f"{waits[bridge][lane]} minutes | "
-                      f"status={lane_status[bridge][lane]} | "
-                      f"reported={reported_times[bridge][lane]}"
-                  )
-
-          print("\nData collection completed successfully.")
-
+                      with urllib.request.urlopen(req,timeout=20) as f: ports=json.load(f)
+                      break
+                  except (OSError,ValueError):
+                      if attempt==2: raise
+                      time.sleep(2*(attempt+1))
+              if not isinstance(ports,list): raise ValueError('Unexpected CBP response')
+              now=datetime.now(timezone.utc); stamp=iso(now); cutoff=now-timedelta(days=365)
+              waits={}; statuses={}; reports={}; raw_reports={}
+              for port in ports:
+                  b=PORTS.get(str(port.get('port_number')))
+                  if not b: continue
+                  pv=port.get('passenger_vehicle_lanes') or {}; ped=port.get('pedestrian_lanes') or {}
+                  objects=dict(general=pv.get('standard_lanes'),ready=pv.get('ready_lanes'),sentri=pv.get('NEXUS_SENTRI_lanes'),pedestrian=ped.get('standard_lanes'))
+                  waits[b]={}; statuses[b]={}; reports[b]={}; raw_reports[b]={}
+                  for l,obj in objects.items():
+                      obj=obj or {}; raw=str(obj.get('delay_minutes','')).strip(); status=str(obj.get('operational_status','')).lower()
+                      closed='closed' in status or 'closed' in str(port.get('port_status','')).lower() or 'closed' in raw.lower()
+                      val=int(raw) if raw.isdigit() and int(raw)<=1440 and not closed else None
+                      waits[b][l]=val; statuses[b][l]='closed' if closed else 'reported' if val is not None else 'pending' if 'pending' in status else 'unavailable'
+                      reports[b][l]=report_time(port,obj,now); raw_reports[b][l]=obj.get('update_time')
+              if set(waits)!=set(PORTS.values()): raise ValueError('Missing expected ports')
+              history=[]
+              if os.path.exists('cbp-history.json'):
+                  with open('cbp-history.json') as f: history=json.load(f)
+                  if not isinstance(history,list): raise ValueError('Invalid history; refusing overwrite')
+              clean=[]; keys=set()
+              for r in history:
+                  if not isinstance(r,dict): continue
+                  dt=parse(r.get('reported_utc') or r.get('timestamp')); v=r.get('waitMinutes'); b=r.get('bridge'); l=r.get('lane')
+                  if not dt or not cutoff<=dt<=now+timedelta(minutes=5) or b not in waits or l not in LANES or type(v) not in (int,float) or not 0<=v<=1440: continue
+                  key=(b,l,iso(dt))
+                  if key not in keys: clean.append(r); keys.add(key)
+              added=0
+              for b in waits:
+                  for l,v in waits[b].items():
+                      t=reports[b][l]; dt=parse(t)
+                      # Unknown report times remain visible in current feed but are not training observations.
+                      if v is None or not dt or dt<cutoff or (b,l,t) in keys: continue
+                      clean.append(dict(timestamp=t,bridge=b,lane=l,waitMinutes=v,reported_utc=t,retrieved_utc=stamp,timestamp_source='cbp_reported',source='CBP')); keys.add((b,l,t)); added+=1
+              clean.sort(key=lambda r:r['timestamp'])
+              save('cbp-history.json',clean)
+              save('cbp-waits.json',dict(updated_utc=now.strftime('%Y-%m-%d %H:%M UTC'),retrieved_utc=stamp,**waits,lane_status=statuses,reported_times=reports,raw_reported_times=raw_reports,history_records=len(clean),history_retention_days=365,collection_interval_minutes=5))
+              print('New observations:',added,'History:',len(clean),'Report times:',reports,'Raw:',raw_reports)
+          if __name__=='__main__': main()
           EOF
 
       - name: Commit updated wait times
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           git add cbp-waits.json cbp-history.json
-
           if ! git diff --staged --quiet; then
             git commit -m "Auto-update CBP wait times"
             git pull --rebase --autostash origin HEAD
             git push
-          else
-            echo "No changes to commit."
           fi
