@@ -175,36 +175,57 @@
       margin-top: 4px;
     }
 
+    /* Dynamic Official CBP Link Card */
+    .cbp-direct-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 9px 12px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      color: #1d4ed8;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cbp-direct-link:hover {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      text-decoration: underline;
+    }
+
     .quick-bar {
       display: flex;
+      align-items: center;
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
+    }
+
+    .quick-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .mini-btn {
       background: #f1f5f9;
       border: 1px solid var(--border);
       color: #334155;
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 6px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
     }
 
     .mini-btn:hover {
       background: #e2e8f0;
-    }
-
-    .cbp-link-btn {
-      background: #eff6ff;
-      border-color: #93c5fd;
-      color: #1d4ed8;
-    }
-
-    .cbp-link-btn:hover {
-      background: #dbeafe;
     }
 
     .predict-btn {
@@ -503,13 +524,25 @@
           max="300"
           placeholder="Leave blank for saved baseline"
         />
+
+        <!-- Dynamic Individual Link to Official CBP Port Page -->
+        <a
+          id="cbpDirectLink"
+          class="cbp-direct-link"
+          href="https://bwt.cbp.gov/details/06240201/POV"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span id="cbpDirectLinkText">Open BOTA — General Vehicle Lane (bwt.cbp.gov)</span>
+          <span>↗</span>
+        </a>
+
         <div class="hint" id="liveCbpHint">
-          Open the live CBP window for your selected bridge or tap a preset below:
+          Click the link above to check live CBP minutes in a new tab, then come back and type the number here.
         </div>
+
         <div class="quick-bar">
-          <button type="button" class="mini-btn cbp-link-btn" id="btnCheckCbp" onclick="openCbpPopup()">
-            Check Live CBP ↗
-          </button>
+          <span class="quick-label" id="quickLabel">Quick demo:</span>
           <button type="button" class="mini-btn" onclick="setCbpQuick(35)">35m</button>
           <button type="button" class="mini-btn" onclick="setCbpQuick(60)">60m</button>
           <button type="button" class="mini-btn" onclick="setCbpQuick(85)">85m</button>
@@ -754,13 +787,21 @@
         optLaneReady: "Ready Lane",
         optLaneSentri: "SENTRI",
         optLanePed: "Pedestrian",
+        laneShort: {
+          general: "General Vehicle",
+          ready: "Ready Lane",
+          sentri: "SENTRI",
+          pedestrian: "Pedestrian"
+        },
+        cbpLinkPrefix: "Open",
+        cbpLinkSuffix: "(bwt.cbp.gov)",
         lblSchool: "4. El Paso Destination School",
         lblBell: "5. First Bell Time",
         lblBuffer: "6. Safety Buffer",
         lblLiveCbp: "7. Live CBP Wait (optional min)",
         livePlaceholder: "Leave blank for saved baseline",
-        liveHint: "Open the live CBP window for your selected bridge or tap a preset below:",
-        btnCheckCbp: "Check Live CBP ↗",
+        liveHint: "Click the link above to check live CBP minutes in a new tab, then come back and type the number here.",
+        quickLabel: "Quick demo:",
         btnBaseline: "Baseline",
         predictBtn: "Predict Leave-Home Time",
         predTitle: "AI Departure Recommendation",
@@ -797,13 +838,21 @@
         optLaneReady: "Ready Lane",
         optLaneSentri: "SENTRI",
         optLanePed: "Peatonal",
+        laneShort: {
+          general: "Carril Normal",
+          ready: "Ready Lane",
+          sentri: "SENTRI",
+          pedestrian: "Peatonal"
+        },
+        cbpLinkPrefix: "Abrir",
+        cbpLinkSuffix: "(bwt.cbp.gov)",
         lblSchool: "4. Escuela Destino en El Paso",
         lblBell: "5. Hora de Entrada (Primera Campana)",
         lblBuffer: "6. Margen de Seguridad",
         lblLiveCbp: "7. Espera CBP en Vivo (min opcional)",
         livePlaceholder: "Dejar en blanco para promedio guardado",
-        liveHint: "Abre la ventana oficial de CBP para tu puente o elige un tiempo rápido:",
-        btnCheckCbp: "Ver CBP en Vivo ↗",
+        liveHint: "Haz clic en el enlace de arriba para ver los minutos en CBP, regresa y escríbelos aquí.",
+        quickLabel: "Demo rápido:",
         btnBaseline: "Promedio",
         predictBtn: "Calcular Hora de Salida",
         predTitle: "Recomendación de Salida con IA",
@@ -1091,8 +1140,23 @@
     }
 
     // =========================================================================
-    // 4. HYBRID CBP WAIT RESOLVER (MANUAL LIVE OVERRIDE + OFFLINE-SAFE BASELINE)
+    // 4. DYNAMIC CBP INDIVIDUAL LINK + HYBRID WAIT RESOLVER
     // =========================================================================
+    function updateCbpDirectLink() {
+      const bridgeKey = document.getElementById("bridgeSelect").value;
+      const lane = document.getElementById("laneSelect").value;
+      const bridgeObj = locations.bridges[bridgeKey];
+      const modeSegment = lane === "pedestrian" ? "PED" : "POV";
+      const directUrl = `https://bwt.cbp.gov/details/${bridgeObj.cbpPortCode}/${modeSegment}`;
+
+      const t = i18n[currentLang];
+      const linkEl = document.getElementById("cbpDirectLink");
+      const textEl = document.getElementById("cbpDirectLinkText");
+
+      linkEl.href = directUrl;
+      textEl.textContent = `${t.cbpLinkPrefix} ${bridgeObj.short} — ${t.laneShort[lane]} ${t.cbpLinkSuffix}`;
+    }
+
     function getCbpWaitMinutes(bridgeKey, lane) {
       const rawInput = document.getElementById("liveCbpInput").value.trim();
       if (rawInput !== "" && !isNaN(Number(rawInput))) {
@@ -1108,20 +1172,6 @@
         minutes: historicalData[bridgeKey][lane],
         source: "baseline"
       };
-    }
-
-    function openCbpPopup() {
-      const bridgeKey = document.getElementById("bridgeSelect").value;
-      const lane = document.getElementById("laneSelect").value;
-      const portCode = locations.bridges[bridgeKey].cbpPortCode;
-      const modeSegment = lane === "pedestrian" ? "PED" : "POV";
-      const directUrl = `https://bwt.cbp.gov/details/${portCode}/${modeSegment}`;
-
-      window.open(
-        directUrl,
-        "cbpLiveWindow",
-        "width=480,height=640,scrollbars=yes,resizable=yes"
-      );
     }
 
     function setCbpQuick(val) {
@@ -1191,6 +1241,9 @@
       const schoolKey = document.getElementById("schoolSelect").value;
       const bellTime = document.getElementById("bellTime").value || "08:00";
       const bufferMin = parseInt(document.getElementById("bufferSelect").value, 10) || 15;
+
+      // Update the individual CBP link to match the selected bridge & lane
+      updateCbpDirectLink();
 
       const originObj = locations.origins[originKey];
       const bridgeObj = locations.bridges[bridgeKey];
@@ -1279,7 +1332,7 @@
       document.getElementById("lblLiveCbp").textContent = t.lblLiveCbp;
       document.getElementById("liveCbpInput").placeholder = t.livePlaceholder;
       document.getElementById("liveCbpHint").textContent = t.liveHint;
-      document.getElementById("btnCheckCbp").textContent = t.btnCheckCbp;
+      document.getElementById("quickLabel").textContent = t.quickLabel;
       document.getElementById("btnBaseline").textContent = t.btnBaseline;
       document.getElementById("predictBtn").textContent = t.predictBtn;
       document.getElementById("predictionTitle").textContent = t.predTitle;
@@ -1297,6 +1350,7 @@
       document.getElementById("legJuarez").textContent = t.legJuarez;
       document.getElementById("legBridge").textContent = t.legBridge;
       document.getElementById("legElPaso").textContent = t.legElPaso;
+      updateCbpDirectLink();
       updateCbpStatusPill(lastCbpSource);
       updateMapStatusPill(lastOsrmOnline);
     }
@@ -1305,6 +1359,13 @@
       document.getElementById("bridgeSelect").value = bridgeKey;
       runPrediction();
     }
+
+    // Focus the Live CBP input box when clicking the link so it is ready on return
+    document.getElementById("cbpDirectLink").addEventListener("click", () => {
+      setTimeout(() => {
+        document.getElementById("liveCbpInput").focus();
+      }, 150);
+    });
 
     document.getElementById("langToggle").addEventListener("click", () => {
       currentLang = currentLang === "en" ? "es" : "en";
