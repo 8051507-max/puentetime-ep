@@ -1,10 +1,6 @@
 {
-  "updated_utc": "2026-12-12 18:42 UTC",
-  "retrieved_utc": "2026-12-12T18:42:40Z",
-  "updated_local": "2026-12-12 11:42 AM MST",
-  "source": "U.S. Customs and Border Protection",
-  "collection_interval_minutes": 5,
-  "history_retention_days": 365,
+  "updated_utc": "2026-12-12 18:48 UTC",
+  "retrieved_utc": "2026-12-12T18:48:20Z",
   "bota": {
     "general": 74,
     "ready": 72,
@@ -45,23 +41,45 @@
   },
   "reported_times": {
     "bota": {
-      "general": null,
-      "ready": null,
+      "general": "2026-12-11T19:00:00Z",
+      "ready": "2026-12-11T19:00:00Z",
       "sentri": null,
-      "pedestrian": null
+      "pedestrian": "2026-12-11T19:00:00Z"
     },
     "pdn": {
-      "general": null,
-      "ready": null,
-      "sentri": null,
-      "pedestrian": null
+      "general": "2026-12-12T18:00:00Z",
+      "ready": "2026-12-12T18:00:00Z",
+      "sentri": "2026-12-12T18:00:00Z",
+      "pedestrian": "2026-12-12T18:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": null,
-      "sentri": null,
-      "pedestrian": null
+      "ready": "2026-12-12T18:00:00Z",
+      "sentri": "2026-12-12T18:00:00Z",
+      "pedestrian": "2026-12-12T18:00:00Z"
     }
   },
-  "history_records": 35
+  "raw_reported_times": {
+    "bota": {
+      "general": "At Noon MST",
+      "ready": "At Noon MST",
+      "sentri": "",
+      "pedestrian": "At Noon MST"
+    },
+    "pdn": {
+      "general": "At 11:00 am MST",
+      "ready": "At 11:00 am MST",
+      "sentri": "At 11:00 am MST",
+      "pedestrian": "At 11:00 am MST"
+    },
+    "ysz": {
+      "general": "",
+      "ready": "At 11:00 am MST",
+      "sentri": "At 11:00 am MST",
+      "pedestrian": "At 11:00 am MST"
+    }
+  },
+  "history_records": 45,
+  "history_retention_days": 365,
+  "collection_interval_minutes": 5
 }
