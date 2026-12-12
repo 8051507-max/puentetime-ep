@@ -1436,7 +1436,7 @@
     };
 
     const cbpBaseline = JSON.parse(JSON.stringify(cbpWaitData));
-    let cbpUpdatedUtc = "";
+    let cbpUpdatedUtc = "", cbpRetrievedUtc = "";
     const cbpLaneAutoAvailable = {
       bota: { general: false, ready: false, sentri: false, pedestrian: false },
       pdn: { general: false, ready: false, sentri: false, pedestrian: false },
@@ -1854,7 +1854,7 @@
       } else {
         pill.className = "status-pill status-warn";
         dot.className = "dot dot-warn";
-        text.textContent = t.cbpOffline;
+        text.textContent = source === "auto-unverified" ? (currentLang === "en" ? "CBP: Recently retrieved; report time unverified" : "CBP: Datos recién obtenidos; hora del reporte sin verificar") : t.cbpOffline;
       }
     }
 
@@ -2072,6 +2072,7 @@
             }
           });
           reportedTimes = data.reported_times || {}; laneStatuses = data.lane_status || {};
+          cbpRetrievedUtc = data.retrieved_utc || (data.updated_utc || "").replace(" UTC", "Z").replace(" ", "T");
           cbpUpdatedUtc = typeof data.updated_utc === "string" ? data.updated_utc : "";
         }
       } catch (err) {
@@ -2123,11 +2124,12 @@
       }
 
       const reported = reportedTimes[bridgeKey]?.[lane];
-      const age = Date.now() - Date.parse(reported || "");
-      const laneHasLiveValue = cbpLaneAutoAvailable[bridgeKey]?.[lane] === true && age >= -60000 && age <= 90 * 60000;
+      const verified = Number.isFinite(Date.parse(reported || ""));
+      const age = Date.now() - Date.parse(verified ? reported : cbpRetrievedUtc);
+      const laneHasLiveValue = cbpLaneAutoAvailable[bridgeKey]?.[lane] === true && laneStatuses[bridgeKey]?.[lane] !== "closed" && age >= -60000 && age <= 90 * 60000;
       return {
         minutes: laneHasLiveValue ? cbpWaitData[bridgeKey][lane] : cbpBaseline[bridgeKey][lane],
-        source: laneHasLiveValue ? "auto" : "baseline"
+        source: laneHasLiveValue ? (verified ? "auto" : "auto-unverified") : "baseline"
       };
     }
 
@@ -2237,7 +2239,7 @@
       document.getElementById("m4Val").textContent = `${bufferMin} min`;
 
       const aiNote=document.getElementById('aiExplanation');
-      const report=reportedTimes[bridgeKey]?.[lane] || '—';
+      const report=reportedTimes[bridgeKey]?.[lane] || (currentLang === "en" ? "unverified" : "sin verificar");
       aiNote.textContent=currentLang==='en' ?
         `${closed?'Lane reported closed. No departure recommendation. ':''}${pred.depart<Date.now()?'Estimated departure has already passed. ':''}Border forecast: ${pred.totalBorderMin} min. ${pred.enough?'Historical estimate from real observations.':'Insufficient comparable historical days; provisional baseline used.'} Input: ${cbpResult.source}; CBP report UTC: ${report}. Road times are estimates, not live traffic. ${lane==='pedestrian'?'Pedestrian mode assumes vehicle pickup after crossing; walking route not verified. ':''}No validated accuracy or arrival guarantee.` :
         `${closed?'Carril reportado cerrado. Sin recomendación de salida. ':''}${pred.depart<Date.now()?'La hora estimada de salida ya pasó. ':''}Pronóstico fronterizo: ${pred.totalBorderMin} min. ${pred.enough?'Estimación con observaciones reales.':'Historial insuficiente; referencia provisional.'} Fuente: ${cbpResult.source}; reporte CBP UTC: ${report}. Tiempos viales estimados, sin tráfico en vivo. ${lane==='pedestrian'?'Modo peatonal supone recogida en vehículo; ruta a pie sin verificar. ':''}Sin precisión validada ni garantía de llegada.`;
