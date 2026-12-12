@@ -1,3 +1,4 @@
+
 name: Update CBP Border Wait Times
 
 on:
@@ -33,24 +34,10 @@ jobs:
           PORT_MAP = {"240201": "bota", "240202": "pdn", "240203": "ysz"}
 
           waits = {
-              "bota": {"general": 45, "ready": 35, "sentri": 12, "pedestrian": 15},
-              "pdn":  {"general": 40, "ready": 30, "sentri": 15, "pedestrian": 20},
-              "ysz":  {"general": 50, "ready": 35, "sentri": 14, "pedestrian": 15},
+              "bota": {"general": None, "ready": None, "sentri": None, "pedestrian": None},
+              "pdn":  {"general": None, "ready": None, "sentri": None, "pedestrian": None},
+              "ysz":  {"general": None, "ready": None, "sentri": None, "pedestrian": None},
           }
-
-          # Preserve previous live values as fallback if CBP omits a lane
-          if os.path.exists("cbp-waits.json"):
-              try:
-                  with open("cbp-waits.json", "r", encoding="utf-8") as prev_f:
-                      prev = json.load(prev_f)
-                  for b_key in waits:
-                      if isinstance(prev.get(b_key), dict):
-                          for l_key in waits[b_key]:
-                              val = prev[b_key].get(l_key)
-                              if isinstance(val, (int, float)) and val >= 0:
-                                  waits[b_key][l_key] = int(val)
-              except Exception:
-                  pass
 
           req = urllib.request.Request(
               URL,
@@ -68,27 +55,39 @@ jobs:
                       raise
                   time.sleep(2 * (attempt + 1))
 
-          def parse_mins(lane_obj, fallback):
+          def parse_mins(lane_obj):
+              """Return a reported delay, or None when CBP says N/A/closed/pending."""
               if not isinstance(lane_obj, dict):
-                  return fallback
+                  return None
               raw = str(lane_obj.get("delay_minutes", "")).strip()
-              return int(raw) if raw.isdigit() else fallback
+              return int(raw) if raw.isdigit() else None
 
-          if isinstance(ports, list):
-              for p in ports:
-                  if not isinstance(p, dict):
-                      continue
-                  pnum = str(p.get("port_number", "")).strip()
-                  if pnum in PORT_MAP:
-                      key = PORT_MAP[pnum]
-                      pv = p.get("passenger_vehicle_lanes") or {}
-                      ped = p.get("pedestrian_lanes") or {}
-                      waits[key] = {
-                          "general": parse_mins(pv.get("standard_lanes"), waits[key]["general"]),
-                          "ready": parse_mins(pv.get("ready_lanes"), waits[key]["ready"]),
-                          "sentri": parse_mins(pv.get("NEXUS_SENTRI_lanes"), waits[key]["sentri"]),
-                          "pedestrian": parse_mins(ped.get("standard_lanes"), waits[key]["pedestrian"]),
-                      }
+          if not isinstance(ports, list):
+              raise RuntimeError("Unexpected CBP response: expected a list of ports")
+
+          found_ports = set()
+          for p in ports:
+              if not isinstance(p, dict):
+                  continue
+              pnum = str(p.get("port_number", "")).strip()
+              if pnum in PORT_MAP:
+                  key = PORT_MAP[pnum]
+                  found_ports.add(key)
+                  pv = p.get("passenger_vehicle_lanes") or {}
+                  ped = p.get("pedestrian_lanes") or {}
+                  waits[key] = {
+                      "general": parse_mins(pv.get("standard_lanes")),
+                      "ready": parse_mins(pv.get("ready_lanes")),
+                      "sentri": parse_mins(pv.get("NEXUS_SENTRI_lanes")),
+                      "pedestrian": parse_mins(ped.get("standard_lanes")),
+                  }
+
+          missing_ports = set(PORT_MAP.values()) - found_ports
+          if missing_ports:
+              raise RuntimeError(
+                  "CBP response did not include expected El Paso ports: "
+                  + ", ".join(sorted(missing_ports))
+              )
 
           now_dt = datetime.now(timezone.utc)
           now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -113,12 +112,14 @@ jobs:
 
           for bridge_key in ("bota", "pdn", "ysz"):
               for lane_key, wait_val in waits[bridge_key].items():
-                  history.append({
-                      "timestamp": now_iso,
-                      "bridge": bridge_key,
-                      "lane": lane_key,
-                      "waitMinutes": int(wait_val),
-                  })
+                  # Do not train the predictor on unavailable, closed, or unreported lanes.
+                  if isinstance(wait_val, (int, float)) and wait_val >= 0:
+                      history.append({
+                          "timestamp": now_iso,
+                          "bridge": bridge_key,
+                          "lane": lane_key,
+                          "waitMinutes": int(wait_val),
+                      })
 
           cutoff_ts = now_dt.timestamp() - (14 * 24 * 3600)
           trimmed = []
