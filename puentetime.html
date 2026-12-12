@@ -12,53 +12,103 @@
   />
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
+      --bg: #0b1120;
+      --bg-soft: #111827;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
       --text: #0f172a;
       --muted: #475569;
-      --border: #cbd5e1;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --cyan: #06b6d4;
       --accent: #059669;
-      --warn-bg: #fef9c3;
-      --warn-text: #854d0e;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --ok-bg: #d1fae5;
+      --ok-text: #065f46;
+      --shadow-card: 0 10px 25px -5px rgba(2, 6, 23, 0.12), 0 4px 10px -6px rgba(2, 6, 23, 0.08);
     }
 
     * {
       box-sizing: border-box;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(6, 182, 212, 0.14), transparent 34%),
+        #eef2f6;
       color: var(--text);
       line-height: 1.45;
+      min-height: 100vh;
     }
 
+    /* Header & Custom Logo */
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      background: linear-gradient(125deg, #090d16 0%, #0f172a 48%, #172554 100%);
       color: #ffffff;
-      padding: 16px 24px;
+      padding: 15px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      gap: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-mark {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.45));
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .brand h1 {
       margin: 0;
       font-size: 1.45rem;
-      letter-spacing: -0.02em;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(90deg, #ffffff 0%, #93c5fd 60%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .ai-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(6, 182, 212, 0.18);
+      border: 1px solid rgba(103, 232, 249, 0.4);
+      color: #a5f3fc;
     }
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: #cbd5e1;
     }
 
@@ -70,39 +120,44 @@
     }
 
     .privacy-pill {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 5px 11px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #e2e8f0;
+      backdrop-filter: blur(6px);
     }
 
     .lang-btn {
-      background: #ffffff;
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
       color: #0f172a;
       border: none;
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-weight: 700;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .lang-btn:hover {
-      background: #e2e8f0;
+      transform: translateY(-1px);
+      background: #ffffff;
     }
 
+    /* Main Grid */
     .container {
-      max-width: 1200px;
-      margin: 20px auto;
+      max-width: 1220px;
+      margin: 22px auto 32px;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: 410px 1fr;
-      gap: 20px;
+      grid-template-columns: 415px 1fr;
+      gap: 22px;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 940px) {
       .container {
         grid-template-columns: 1fr;
       }
@@ -111,20 +166,21 @@
     .right-col {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 22px;
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
     }
 
     .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.08rem;
+      margin: 0 0 15px;
+      font-size: 1.06rem;
+      font-weight: 800;
       color: #0f172a;
       display: flex;
       align-items: center;
@@ -134,13 +190,13 @@
     }
 
     .form-group {
-      margin-bottom: 12px;
+      margin-bottom: 13px;
     }
 
     label {
       display: block;
-      font-size: 0.83rem;
-      font-weight: 600;
+      font-size: 0.81rem;
+      font-weight: 700;
       color: #334155;
       margin-bottom: 4px;
     }
@@ -150,26 +206,28 @@
     input[type="time"],
     input[type="number"] {
       width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
       font-size: 0.9rem;
       background: #ffffff;
       color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     select:focus,
     input:focus {
-      outline: 2px solid #93c5fd;
+      outline: none;
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
     }
 
     .district-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 13px;
     }
 
     .district-box .sub-group {
@@ -184,7 +242,7 @@
 
     .addr-row input[type="text"] {
       flex: 1;
-      padding: 7px 10px;
+      padding: 8px 10px;
       font-size: 0.83rem;
       background: #ffffff;
     }
@@ -193,12 +251,13 @@
       background: #e2e8f0;
       border: 1px solid #cbd5e1;
       color: #0f172a;
-      padding: 7px 12px;
-      border-radius: 8px;
+      padding: 8px 12px;
+      border-radius: 9px;
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.15s ease;
     }
 
     .addr-btn:hover {
@@ -213,13 +272,13 @@
     }
 
     .addr-status.ok {
-      color: #166534;
-      font-weight: 600;
+      color: #047857;
+      font-weight: 700;
     }
 
     .addr-status.err {
       color: #b45309;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .row-2 {
@@ -229,9 +288,9 @@
     }
 
     .hint {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
     .cbp-direct-link {
@@ -241,20 +300,19 @@
       gap: 8px;
       margin-top: 8px;
       padding: 9px 12px;
-      background: #eff6ff;
+      background: linear-gradient(90deg, #eff6ff 0%, #ecfeff 100%);
       border: 1px solid #93c5fd;
-      border-radius: 8px;
+      border-radius: 10px;
       color: #1d4ed8;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
       text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
 
     .cbp-direct-link:hover {
-      background: #dbeafe;
-      border-color: #3b82f6;
-      text-decoration: underline;
+      border-color: #2563eb;
+      transform: translateY(-1px);
     }
 
     .quick-bar {
@@ -268,88 +326,98 @@
     .quick-label {
       font-size: 0.74rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .mini-btn {
       background: #f1f5f9;
-      border: 1px solid var(--border);
-      color: #334155;
-      padding: 4px 9px;
-      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 5px 10px;
+      border-radius: 8px;
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .mini-btn:hover {
       background: #e2e8f0;
+      border-color: #94a3b8;
     }
 
     .predict-btn {
       width: 100%;
-      margin-top: 6px;
-      padding: 11px;
-      background: var(--primary);
+      margin-top: 8px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
       color: #ffffff;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 0.98rem;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.01em;
       cursor: pointer;
-      transition: background 0.15s ease;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
     .predict-btn:hover {
-      background: var(--primary-hover);
+      transform: translateY(-1px);
+      filter: brightness(1.05);
     }
 
+    /* Hero Output */
     .result-hero {
-      background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
-      border: 1px solid #bfdbfe;
-      border-radius: 12px;
-      padding: 16px;
+      background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+      color: #ffffff;
+      border-radius: 15px;
+      padding: 18px 20px;
       margin-bottom: 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
     }
 
     .leave-label {
-      font-size: 0.82rem;
-      font-weight: 700;
+      font-size: 0.76rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #1e40af;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
     }
 
     .leave-time {
-      font-size: 2.25rem;
-      font-weight: 800;
-      color: #0f172a;
-      line-height: 1.1;
-      margin-top: 2px;
+      font-size: 2.35rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.08;
+      margin-top: 3px;
+      letter-spacing: -0.02em;
     }
 
     .total-badge {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 11px 16px;
       text-align: right;
     }
 
     .total-badge span {
       display: block;
-      font-size: 0.76rem;
-      color: var(--muted);
+      font-size: 0.75rem;
+      color: #cbd5e1;
     }
 
     .total-badge strong {
-      font-size: 1.25rem;
-      color: #059669;
+      font-size: 1.35rem;
+      color: #6ee7b7;
+      font-weight: 800;
     }
 
     .status-bar {
@@ -363,10 +431,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.77rem;
+      font-weight: 700;
     }
 
     .status-ok {
@@ -387,17 +455,17 @@
     }
 
     .dot-ok {
-      background: #16a34a;
+      background: #10b981;
     }
 
     .dot-warn {
-      background: #ca8a04;
+      background: #f59e0b;
     }
 
     .breakdown-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 11px;
       margin-bottom: 14px;
     }
 
@@ -408,21 +476,21 @@
     }
 
     .metric-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
     }
 
     .metric-box .m-title {
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .metric-box .m-val {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 1.15rem;
+      font-weight: 800;
       color: #0f172a;
       margin-top: 2px;
     }
@@ -430,16 +498,19 @@
     .metric-box .m-sub {
       font-size: 0.74rem;
       color: #64748b;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .ai-note {
-      background: #f8fafc;
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
       border-left: 4px solid var(--primary);
-      padding: 10px 12px;
-      border-radius: 0 8px 8px 0;
+      border-top: 1px solid #dbeafe;
+      border-right: 1px solid #dbeafe;
+      border-bottom: 1px solid #dbeafe;
+      padding: 11px 14px;
+      border-radius: 0 10px 10px 0;
       font-size: 0.84rem;
-      color: #334155;
+      color: #1e293b;
     }
 
     .map-header-tools {
@@ -451,7 +522,7 @@
     #leafletMap {
       width: 100%;
       height: 360px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       z-index: 1;
     }
@@ -459,7 +530,7 @@
     #svgFallbackWrap {
       display: none;
       width: 100%;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       overflow: hidden;
       background: #e2e8f0;
@@ -475,8 +546,9 @@
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
-      margin-top: 10px;
+      margin-top: 11px;
       font-size: 0.78rem;
+      font-weight: 600;
       color: var(--muted);
     }
 
@@ -489,7 +561,7 @@
     .swatch {
       width: 14px;
       height: 4px;
-      border-radius: 2px;
+      border-radius: 999px;
       display: inline-block;
     }
 
@@ -501,9 +573,46 @@
 <body>
   <header>
     <div class="brand">
-      <h1>PuenteTime EP</h1>
-      <p id="subtitleText">Smart Border-to-School Departure Predictor • El Paso – Cd. Juárez</p>
+      <!-- Custom PuenteTime EP Logo (Inline SVG: Twin-Arch Bridge + Clock/Route) -->
+      <svg
+        id="puenteLogo"
+        class="logo-mark"
+        viewBox="0 0 64 64"
+        role="img"
+        aria-label="PuenteTime EP Logo"
+      >
+        <defs>
+          <linearGradient id="logoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2563eb" />
+            <stop offset="100%" stop-color="#06b6d4" />
+          </linearGradient>
+          <linearGradient id="riverGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a5f3fc" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#logoBg)" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="1.5" />
+        <!-- River line -->
+        <path d="M 10,45 Q 21,41 32,45 T 54,45" fill="none" stroke="url(#riverGrad)" stroke-width="3" stroke-linecap="round" />
+        <!-- Twin bridge arches -->
+        <path d="M 11,38 L 53,38" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M 15,38 Q 23,25 32,38 Q 41,25 49,38" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+        <line x1="23" y1="31" x2="23" y2="38" stroke="#ffffff" stroke-width="1.8" />
+        <line x1="41" y1="31" x2="41" y2="38" stroke="#ffffff" stroke-width="1.8" />
+        <!-- Departure clock badge -->
+        <circle cx="46" cy="17" r="9.5" fill="#0f172a" stroke="#67e8f9" stroke-width="2" />
+        <path d="M 46,12.5 L 46,17 L 49.5,19" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+
+      <div>
+        <div class="brand-title-row">
+          <h1>PuenteTime EP</h1>
+          <span class="ai-tag">AI Showcase</span>
+        </div>
+        <p id="subtitleText">Smart Border-to-School Departure Predictor • El Paso – Cd. Juárez</p>
+      </div>
     </div>
+
     <div class="header-actions">
       <span class="privacy-pill" id="privacyBadge">100% Local • Zero API Keys • Addresses Never Saved</span>
       <button class="lang-btn" id="langToggle" type="button">Español</button>
@@ -886,7 +995,6 @@
           ? liveBlendAlpha * Number(currentLiveWait) + (1 - liveBlendAlpha) * historicalEstimate
           : historicalEstimate;
 
-        // Estimate queue growth trend from recent observations within the last 90 minutes
         const recentWindow = matching
           .filter((r) => targetMs - r.timestampMs >= 0 && targetMs - r.timestampMs <= 90 * 60 * 1000)
           .slice(-6);
@@ -900,15 +1008,14 @@
           queueTrendMin = slopePerMin * Math.min(45, minutesAhead || 30);
         }
 
-        // Morning rush-hour road congestion multiplier (El Paso / Juárez school window)
         let roadTrafficMultiplier = 1.05;
         if (targetIsWeekday) {
           if (targetMinsOfDay >= 405 && targetMinsOfDay <= 510) {
-            roadTrafficMultiplier = 1.32; // 6:45 AM - 8:30 AM peak
+            roadTrafficMultiplier = 1.32;
           } else if (targetMinsOfDay >= 360 && targetMinsOfDay < 405) {
-            roadTrafficMultiplier = 1.18; // 6:00 AM - 6:45 AM build-up
+            roadTrafficMultiplier = 1.18;
           } else if (targetMinsOfDay > 510 && targetMinsOfDay <= 570) {
-            roadTrafficMultiplier = 1.14; // 8:30 AM - 9:30 AM taper
+            roadTrafficMultiplier = 1.14;
           }
         }
 
@@ -951,7 +1058,6 @@
       const dayMs = 24 * hourMs;
       const seeds = [];
 
-      // Create realistic weekday morning observations across recent days so history works immediately
       const offsetsHours = [
         -1.5, -1.0, -0.5,
         -24 - 1.5, -24 - 0.5,
@@ -968,7 +1074,6 @@
       offsetsHours.forEach((hOffset, idx) => {
         const ts = now + hOffset * hourMs;
         const d = new Date(ts);
-        // Shift weekend points slightly onto Friday morning so weekday buckets stay populated
         if (d.getDay() === 0) d.setTime(ts - 2 * dayMs);
         if (d.getDay() === 6) d.setTime(ts - 1 * dayMs);
 
@@ -2165,7 +2270,6 @@
       const [hh, mm] = bellTimeStr.split(":").map(Number);
       const bellMinutes = hh * 60 + mm;
 
-      // Estimate target crossing time (~45 min before school bell)
       const now = new Date();
       const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
       targetDate.setMinutes(targetDate.getMinutes() - 45);
