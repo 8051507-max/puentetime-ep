@@ -1647,6 +1647,7 @@
         lblLiveCbp: "7. Live CBP Wait (auto-loaded or override)",
         livePlaceholder: "Leave blank to use automated CBP feed",
         liveHint: "Leave blank for automated CBP wait times, or type a number to test a custom scenario.",
+        botaPedNote: "Note: Pedestrian crossings usually use Paso del Norte or Zaragoza rather than BOTA.",
         quickLabel: "Quick demo:",
         btnBaseline: "Auto Feed",
         predictBtn: "Predict Leave-Home Time",
@@ -1707,6 +1708,7 @@
         lblLiveCbp: "7. Espera CBP en Vivo (automático u opcional)",
         livePlaceholder: "Dejar en blanco para datos automáticos CBP",
         liveHint: "Déjalo en blanco para usar los tiempos automáticos de CBP o escribe un número para probar.",
+        botaPedNote: "Nota: El cruce peatonal suele realizarse por Paso del Norte o Zaragoza, no por BOTA.",
         quickLabel: "Demo rápido:",
         btnBaseline: "Automático",
         predictBtn: "Calcular Hora de Salida",
@@ -1912,6 +1914,9 @@
     let map = null;
     let routeLayerGroup = null;
     let usingOfflineSvg = false;
+    const routeCache = new Map();
+    const MAX_ROUTE_CACHE = 60;
+    let predictionSeq = 0;
 
     function initMap() {
       const leafletDiv = document.getElementById("leafletMap");
@@ -2005,8 +2010,14 @@
     async function getRealRoadRoute(originObj, bridgeObj, schoolObj, lane) {
       const originVal = document.getElementById("originSelect").value;
       const bridgeVal = document.getElementById("bridgeSelect").value;
-      const keyJ = `${originVal}-${bridgeVal}`;
+      const schoolVal = document.getElementById("schoolSelect").value;
+      const cacheKey = `${originVal}|${originObj.lat},${originObj.lng}|${bridgeVal}|${schoolVal}|${schoolObj.lat},${schoolObj.lng}|${lane}|${usingOfflineSvg}`;
 
+      if (routeCache.has(cacheKey)) {
+        return routeCache.get(cacheKey);
+      }
+
+      const keyJ = `${originVal}-${bridgeVal}`;
       const backupJuarezMiles =
         fallbackRoadMiles.juarez[keyJ] ||
         haversineRoadMiles(originObj.lat, originObj.lng, bridgeObj.lat, bridgeObj.lng);
@@ -2018,7 +2029,7 @@
         schoolObj.lng
       );
 
-      let result = {
+      const result = {
         juarezMiles: backupJuarezMiles,
         juarezBaseMin: Math.max(4, Math.round((backupJuarezMiles / 22) * 60)),
         elpasoMiles: backupElPasoMiles,
@@ -2046,10 +2057,9 @@
         if (!res.ok) throw new Error("OSRM unavailable");
         const data = await res.json();
 
-        if (data.routes && data.routes[0] && data.routes[0].legs && data.routes[0].legs.length >= 2) {
+        if (data.routes?.[0]?.legs?.length >= 2) {
           const route = data.routes[0];
-          const leg1 = route.legs[0];
-          const leg2 = route.legs[1];
+          const [leg1, leg2] = route.legs;
 
           result.juarezMiles = Number((leg1.distance * 0.000621371).toFixed(1));
           result.juarezBaseMin = Math.max(4, Math.round(leg1.duration / 60));
@@ -2070,9 +2080,16 @@
             }
           });
 
-          result.juarezCoords = allLatLngs.slice(0, splitIdx + 1);
-          result.elpasoCoords = allLatLngs.slice(splitIdx);
+          const bridgePoint = [bridgeObj.lat, bridgeObj.lng];
+          result.juarezCoords = [...allLatLngs.slice(0, splitIdx + 1), bridgePoint];
+          result.elpasoCoords = [bridgePoint, ...allLatLngs.slice(splitIdx)];
           result.fromOsrm = true;
+
+          if (routeCache.size >= MAX_ROUTE_CACHE) {
+            const oldestKey = routeCache.keys().next().value;
+            routeCache.delete(oldestKey);
+          }
+          routeCache.set(cacheKey, result);
         }
       } catch (e) {
         // Keep road-distance fallback if offline or blocked
@@ -2230,15 +2247,20 @@
       const t = i18n[currentLang];
       const linkEl = document.getElementById("cbpDirectLink");
       const textEl = document.getElementById("cbpDirectLinkText");
+      const hintEl = document.getElementById("liveCbpHint");
 
       linkEl.href = directUrl;
       textEl.textContent = `${t.cbpLinkPrefix} ${bridgeObj.short} — ${t.laneShort[lane]} ${t.cbpLinkSuffix}`;
+      hintEl.textContent = (bridgeKey === "bota" && lane === "pedestrian")
+        ? t.botaPedNote
+        : t.liveHint;
     }
 
     function getCbpWaitMinutes(bridgeKey, lane) {
       const rawInput = document.getElementById("liveCbpInput").value.trim();
-      if (rawInput !== "" && !isNaN(Number(rawInput))) {
-        const clamped = Math.max(0, Math.min(300, Math.round(Number(rawInput))));
+      const parsed = Number(rawInput);
+      if (rawInput !== "" && Number.isFinite(parsed)) {
+        const clamped = Math.max(0, Math.min(300, Math.round(parsed)));
         return {
           minutes: clamped,
           source: "manual"
@@ -2272,7 +2294,8 @@
 
       const now = new Date();
       const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
-      targetDate.setMinutes(targetDate.getMinutes() - 45);
+      const estBridgeArrivalOffset = Math.round(elpasoBaseMin + baseBorderMin * 0.5 + 15);
+      targetDate.setMinutes(targetDate.getMinutes() - estBridgeArrivalOffset);
       if (targetDate.getTime() < now.getTime() - 2 * 3600 * 1000) {
         targetDate.setDate(targetDate.getDate() + 1);
       }
@@ -2323,6 +2346,7 @@
     // 7. MAIN PREDICTION ORCHESTRATOR
     // =========================================================================
     async function runPrediction() {
+      const currentSeq = ++predictionSeq;
       const originKey = document.getElementById("originSelect").value;
       const bridgeKey = document.getElementById("bridgeSelect").value;
       const lane = document.getElementById("laneSelect").value;
@@ -2338,6 +2362,7 @@
 
       const cbpResult = getCbpWaitMinutes(bridgeKey, lane);
       const routeStats = await getRealRoadRoute(originObj, bridgeObj, schoolObj, lane);
+      if (currentSeq !== predictionSeq) return;
 
       const pred = computeTripPrediction({
         bellTimeStr: bellTime,
@@ -2422,7 +2447,6 @@
       document.getElementById("lblBuffer").textContent = t.lblBuffer;
       document.getElementById("lblLiveCbp").textContent = t.lblLiveCbp;
       document.getElementById("liveCbpInput").placeholder = t.livePlaceholder;
-      document.getElementById("liveCbpHint").textContent = t.liveHint;
       document.getElementById("quickLabel").textContent = t.quickLabel;
       document.getElementById("btnBaseline").textContent = t.btnBaseline;
       document.getElementById("predictBtn").textContent = t.predictBtn;
