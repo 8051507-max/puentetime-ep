@@ -164,7 +164,6 @@
       border-color: var(--primary);
     }
 
-    /* Custom Address Input Row */
     .addr-row {
       display: flex;
       gap: 6px;
@@ -223,7 +222,6 @@
       margin-top: 4px;
     }
 
-    /* Dynamic Official CBP Link Card */
     .cbp-direct-link {
       display: flex;
       align-items: center;
@@ -294,7 +292,6 @@
       background: var(--primary-hover);
     }
 
-    /* Result Hero */
     .result-hero {
       background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
       border: 1px solid #bfdbfe;
@@ -343,7 +340,6 @@
       color: #059669;
     }
 
-    /* Status Badges */
     .status-bar {
       display: flex;
       flex-wrap: wrap;
@@ -386,7 +382,6 @@
       background: #ca8a04;
     }
 
-    /* Breakdown Grid */
     .breakdown-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -435,7 +430,6 @@
       color: #334155;
     }
 
-    /* Map Container */
     .map-header-tools {
       display: flex;
       align-items: center;
@@ -590,15 +584,15 @@
         </div>
       </div>
 
-      <!-- 7. Live CBP Wait + Dynamic Direct Link -->
+      <!-- 7. Automated CBP Feed + Manual Override -->
       <div class="form-group">
-        <label for="liveCbpInput" id="lblLiveCbp">7. Live CBP Wait (optional min)</label>
+        <label for="liveCbpInput" id="lblLiveCbp">7. Live CBP Wait (auto-loaded or override)</label>
         <input
           type="number"
           id="liveCbpInput"
           min="0"
           max="300"
-          placeholder="Leave blank for saved baseline"
+          placeholder="Leave blank to use automated CBP feed"
         />
 
         <a
@@ -608,12 +602,12 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span id="cbpDirectLinkText">Open BOTA — General Vehicle (bwt.cbp.gov)</span>
+          <span id="cbpDirectLinkText">Verify BOTA — General Vehicle on bwt.cbp.gov</span>
           <span>↗</span>
         </a>
 
         <div class="hint" id="liveCbpHint">
-          Click the link above to check live CBP minutes in a new tab, then come back and type the number here.
+          Leave blank for automated CBP wait times, or type a number to test a custom scenario.
         </div>
 
         <div class="quick-bar">
@@ -621,7 +615,7 @@
           <button type="button" class="mini-btn" onclick="setCbpQuick(35)">35m</button>
           <button type="button" class="mini-btn" onclick="setCbpQuick(60)">60m</button>
           <button type="button" class="mini-btn" onclick="setCbpQuick(85)">85m</button>
-          <button type="button" class="mini-btn" id="btnBaseline" onclick="setCbpQuick('')">Baseline</button>
+          <button type="button" class="mini-btn" id="btnBaseline" onclick="setCbpQuick('')">Auto Feed</button>
         </div>
       </div>
 
@@ -649,7 +643,7 @@
         <div class="status-bar">
           <span class="status-pill status-warn" id="cbpStatusPill">
             <span class="dot dot-warn" id="cbpStatusDot"></span>
-            <span id="cbpStatusText">CBP: Using saved morning baseline (offline-safe)</span>
+            <span id="cbpStatusText">CBP: Checking automated live feed...</span>
           </span>
           <span class="status-pill status-ok" id="mapStatusPill">
             <span class="dot dot-ok" id="mapStatusDot"></span>
@@ -696,27 +690,21 @@
           </span>
         </h2>
 
-        <!-- Primary Interactive Street Map (Leaflet + OpenStreetMap + OSRM Roads) -->
         <div id="leafletMap"></div>
 
-        <!-- Automatic Offline / Firewall Fallback SVG Highway Map -->
         <div id="svgFallbackWrap">
           <svg viewBox="0 0 640 360" role="img" aria-label="El Paso and Ciudad Juarez Border Map">
-            <!-- Backgrounds: El Paso (North) & Ciudad Juarez (South) -->
             <rect x="0" y="0" width="640" height="175" fill="#f8fafc" />
             <rect x="0" y="185" width="640" height="175" fill="#f1f5f9" />
 
-            <!-- City Labels -->
             <text x="18" y="28" fill="#64748b" font-size="13" font-weight="700">EL PASO, TX (USA)</text>
             <text x="18" y="344" fill="#64748b" font-size="13" font-weight="700">CIUDAD JUÁREZ, CHIH. (MÉXICO)</text>
 
-            <!-- Major El Paso Highways (I-10 & Loop 375) -->
             <path d="M 10,55 Q 190,85 330,105 T 630,155" fill="none" stroke="#cbd5e1" stroke-width="7" />
             <text x="235" y="86" fill="#64748b" font-size="10" font-weight="700">I-10 WEST / EAST</text>
             <path d="M 90,165 Q 280,158 470,166 T 625,172" fill="none" stroke="#cbd5e1" stroke-width="5" />
             <text x="375" y="154" fill="#64748b" font-size="10" font-weight="700">LOOP 375 (BORDER HWY)</text>
 
-            <!-- Major Juarez Avenues -->
             <path d="M 110,192 Q 115,260 145,335" fill="none" stroke="#cbd5e1" stroke-width="5" />
             <text x="45" y="275" fill="#64748b" font-size="10" font-weight="700">AV. JUÁREZ</text>
             <path d="M 295,190 Q 305,265 320,340" fill="none" stroke="#cbd5e1" stroke-width="6" />
@@ -724,22 +712,18 @@
             <path d="M 520,190 Q 495,260 465,335" fill="none" stroke="#cbd5e1" stroke-width="5" />
             <text x="495" y="275" fill="#64748b" font-size="10" font-weight="700">BLVD. ZARAGOZA</text>
 
-            <!-- Rio Grande / Rio Bravo Border -->
             <path d="M 0,178 Q 220,172 430,180 T 640,184" fill="none" stroke="#38bdf8" stroke-width="8" />
             <text x="20" y="171" fill="#0284c7" font-size="10" font-weight="700">RÍO GRANDE / RÍO BRAVO</text>
 
-            <!-- Curved Highway Route Paths (Updated Dynamically by JS) -->
             <path id="svgJuarezPath" d="M 270,255 Q 290,220 295,180" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" />
             <path id="svgElPasoPath" d="M 295,180 Q 250,120 155,75" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" />
 
-            <!-- Origin & School Pins -->
             <circle id="svgOriginPin" cx="270" cy="255" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
             <text id="svgOriginLabel" x="282" y="260" fill="#1e3a8a" font-size="11" font-weight="700">Origin</text>
 
             <circle id="svgSchoolPin" cx="155" cy="75" r="7" fill="#059669" stroke="#ffffff" stroke-width="2" />
             <text id="svgSchoolLabel" x="167" y="79" fill="#065f46" font-size="11" font-weight="700">School</text>
 
-            <!-- Clickable Bridge Nodes -->
             <g class="bridge-node" id="node-pdn" onclick="selectBridgeFromSvg('pdn')">
               <circle cx="115" cy="180" r="11" fill="#64748b" stroke="#ffffff" stroke-width="2.5" />
               <text x="72" y="206" fill="#0f172a" font-size="11" font-weight="700">Paso del Norte</text>
@@ -819,14 +803,16 @@
       }
     };
 
-    // Morning baseline border wait minutes (replace with your student survey averages!)
-    const historicalData = {
+    // Updated automatically when ./cbp-waits.json loads; used as offline fallback
+    const cbpWaitData = {
       bota: { general: 45, ready: 35, sentri: 12, pedestrian: 15 },
       pdn:  { general: 40, ready: 30, sentri: 15, pedestrian: 20 },
       ysz:  { general: 50, ready: 35, sentri: 14, pedestrian: 15 }
     };
 
-    // Real road-distance backup table (miles) used if offline/firewall blocks OSRM
+    let cbpAutoLoaded = false;
+    let cbpUpdatedUtc = "";
+
     const fallbackRoadMiles = {
       juarez: {
         "pronaf-bota": 2.6, "pronaf-pdn": 3.4, "pronaf-ysz": 9.8,
@@ -871,8 +857,8 @@
           sentri: "SENTRI",
           pedestrian: "Pedestrian"
         },
-        cbpLinkPrefix: "Open",
-        cbpLinkSuffix: "(bwt.cbp.gov)",
+        cbpLinkPrefix: "Verify",
+        cbpLinkSuffix: "on bwt.cbp.gov",
         lblSchool: "4. El Paso Destination (School or Address)",
         schoolPlaceholder: "Or type El Paso address / school...",
         locateBtn: "Locate",
@@ -882,11 +868,11 @@
         addrLocatedPrefix: "Located:",
         lblBell: "5. First Bell Time",
         lblBuffer: "6. Safety Buffer",
-        lblLiveCbp: "7. Live CBP Wait (optional min)",
-        livePlaceholder: "Leave blank for saved baseline",
-        liveHint: "Click the link above to check live CBP minutes in a new tab, then come back and type the number here.",
+        lblLiveCbp: "7. Live CBP Wait (auto-loaded or override)",
+        livePlaceholder: "Leave blank to use automated CBP feed",
+        liveHint: "Leave blank for automated CBP wait times, or type a number to test a custom scenario.",
         quickLabel: "Quick demo:",
-        btnBaseline: "Baseline",
+        btnBaseline: "Auto Feed",
         predictBtn: "Predict Leave-Home Time",
         predTitle: "AI Departure Recommendation",
         leaveLabel: "Recommended Leave-Home Time",
@@ -902,7 +888,8 @@
         legJuarez: "Juárez Road Approach",
         legBridge: "Selected Port of Entry",
         legElPaso: "El Paso Highway Route to School",
-        cbpManual: "CBP: Live wait entered manually",
+        cbpManual: "CBP: Custom wait entered manually",
+        cbpAuto: (ts) => ts ? `CBP: Automated live feed (${ts})` : "CBP: Automated live feed",
         cbpOffline: "CBP: Using saved morning baseline (offline-safe)",
         mapOnline: "Map & Roads: OpenStreetMap + Real OSRM Roads",
         mapOffline: "Map & Roads: Offline Highway Backup (Road Miles)"
@@ -929,8 +916,8 @@
           sentri: "SENTRI",
           pedestrian: "Peatonal"
         },
-        cbpLinkPrefix: "Abrir",
-        cbpLinkSuffix: "(bwt.cbp.gov)",
+        cbpLinkPrefix: "Verificar",
+        cbpLinkSuffix: "en bwt.cbp.gov",
         lblSchool: "4. Destino en El Paso (Escuela o Dirección)",
         schoolPlaceholder: "O escribe dirección / escuela en El Paso...",
         locateBtn: "Buscar",
@@ -940,11 +927,11 @@
         addrLocatedPrefix: "Ubicado:",
         lblBell: "5. Hora de Entrada (Primera Campana)",
         lblBuffer: "6. Margen de Seguridad",
-        lblLiveCbp: "7. Espera CBP en Vivo (min opcional)",
-        livePlaceholder: "Dejar en blanco para promedio guardado",
-        liveHint: "Haz clic en el enlace de arriba para ver los minutos en CBP, regresa y escríbelos aquí.",
+        lblLiveCbp: "7. Espera CBP en Vivo (automático u opcional)",
+        livePlaceholder: "Dejar en blanco para datos automáticos CBP",
+        liveHint: "Déjalo en blanco para usar los tiempos automáticos de CBP o escribe un número para probar.",
         quickLabel: "Demo rápido:",
-        btnBaseline: "Promedio",
+        btnBaseline: "Automático",
         predictBtn: "Calcular Hora de Salida",
         predTitle: "Recomendación de Salida con IA",
         leaveLabel: "Hora Recomendada para Salir de Casa",
@@ -960,7 +947,8 @@
         legJuarez: "Ruta Vial en Juárez",
         legBridge: "Puente Seleccionado",
         legElPaso: "Ruta por Carretera en El Paso",
-        cbpManual: "CBP: Tiempo en vivo ingresado manualmente",
+        cbpManual: "CBP: Tiempo personalizado ingresado manualmente",
+        cbpAuto: (ts) => ts ? `CBP: Datos en vivo automáticos (${ts})` : "CBP: Datos en vivo automáticos",
         cbpOffline: "CBP: Usando promedio matutino guardado (modo seguro)",
         mapOnline: "Mapa y Rutas: OpenStreetMap + Calles Reales OSRM",
         mapOffline: "Mapa y Rutas: Respaldo Vial Offline (Millas Reales)"
@@ -971,16 +959,13 @@
     // 3. CUSTOM STREET ADDRESS GEOCODER (KEYLESS OPENSTREETMAP NOMINATIM)
     // =========================================================================
     function latLngToSvg(lat, lng, isJuarez) {
-      // Map longitude (-106.52 west to -106.31 east) -> x (75 to 555)
       const xRatio = Math.max(0, Math.min(1, (lng - (-106.52)) / ((-106.31) - (-106.52))));
       const x = Math.round(75 + xRatio * 480);
 
       if (isJuarez) {
-        // Juarez latitude (31.755 river down to 31.64 south) -> y (198 to 325)
         const yRatio = Math.max(0, Math.min(1, (31.755 - lat) / (31.755 - 31.64)));
         return [x, Math.round(198 + yRatio * 127)];
       } else {
-        // El Paso latitude (31.83 north down to 31.745 river) -> y (40 to 162)
         const yRatio = Math.max(0, Math.min(1, (31.83 - lat) / (31.83 - 31.745)));
         return [x, Math.round(40 + yRatio * 122)];
       }
@@ -988,14 +973,13 @@
 
     function haversineRoadMiles(lat1, lng1, lat2, lng2) {
       const toRad = (deg) => (deg * Math.PI) / 180;
-      const R = 3958.8; // Earth radius in miles
+      const R = 3958.8;
       const dLat = toRad(lat2 - lat1);
       const dLng = toRad(lng2 - lng1);
       const a =
         Math.sin(dLat / 2) ** 2 +
         Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
       const straightMiles = 2 * R * Math.asin(Math.sqrt(a));
-      // Multiply by 1.28 urban road factor for offline fallback
       return Math.max(0.8, Number((straightMiles * 1.28).toFixed(1)));
     }
 
@@ -1017,7 +1001,6 @@
       statusEl.className = "addr-status";
       statusEl.textContent = t.searchingAddr;
 
-      // Add local metro context if not already typed
       const lower = rawText.toLowerCase();
       let fullQuery = rawText;
       if (isJuarez && !lower.includes("juarez") && !lower.includes("juárez")) {
@@ -1051,7 +1034,6 @@
         const lat = parseFloat(results[0].lat);
         const lng = parseFloat(results[0].lon);
 
-        // Verify coordinates are inside the El Paso - Ciudad Juarez metro area
         if (isNaN(lat) || isNaN(lng) || lat < 31.35 || lat > 32.15 || lng < -106.85 || lng > -106.05) {
           statusEl.className = "addr-status err";
           statusEl.textContent = t.addrNotFound;
@@ -1102,7 +1084,6 @@
           zoomControl: true
         });
 
-        // Official OpenStreetMap Standard Tiles (Keyless, Open-Source)
         const osmTiles = L.tileLayer(
           "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
           {
@@ -1165,6 +1146,10 @@
         pill.className = "status-pill status-ok";
         dot.className = "dot dot-ok";
         text.textContent = t.cbpManual;
+      } else if (source === "auto") {
+        pill.className = "status-pill status-ok";
+        dot.className = "dot dot-ok";
+        text.textContent = t.cbpAuto(cbpUpdatedUtc);
       } else {
         pill.className = "status-pill status-warn";
         dot.className = "dot dot-warn";
@@ -1172,7 +1157,6 @@
       }
     }
 
-    // Fetch real road geometry & exact driving distance from free OSRM public server
     async function getRealRoadRoute(originObj, bridgeObj, schoolObj, lane) {
       const originVal = document.getElementById("originSelect").value;
       const bridgeVal = document.getElementById("bridgeSelect").value;
@@ -1253,7 +1237,6 @@
     }
 
     function drawRoutesOnMaps(originObj, bridgeKey, bridgeObj, schoolObj, routeStats) {
-      // 1. Update Offline SVG Map Curves & Pins
       const [ox, oy] = originObj.svg;
       const [bx, by] = bridgeObj.svg;
       const [sx, sy] = schoolObj.svg;
@@ -1285,7 +1268,6 @@
         circle.setAttribute("r", key === bridgeKey ? "13" : "10");
       });
 
-      // 2. Update Leaflet + OpenStreetMap if active
       if (!map || !routeLayerGroup || usingOfflineSvg) {
         updateMapStatusPill(false);
         return;
@@ -1353,8 +1335,35 @@
     }
 
     // =========================================================================
-    // 5. DYNAMIC CBP INDIVIDUAL LINK + HYBRID WAIT RESOLVER
+    // 5. AUTOMATED CBP JSON FEED LOADER + MANUAL OVERRIDE RESOLVER
     // =========================================================================
+    async function loadAutomatedCbpFeed() {
+      // Skip fetch if opened directly from local file:// folder
+      if (window.location.protocol === "file:") return;
+
+      try {
+        const res = await fetch(`./cbp-waits.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        ["bota", "pdn", "ysz"].forEach((bridgeKey) => {
+          if (data[bridgeKey]) {
+            ["general", "ready", "sentri", "pedestrian"].forEach((lane) => {
+              const val = Number(data[bridgeKey][lane]);
+              if (!isNaN(val) && val >= 0) {
+                cbpWaitData[bridgeKey][lane] = Math.round(val);
+              }
+            });
+          }
+        });
+
+        cbpUpdatedUtc = typeof data.updated_utc === "string" ? data.updated_utc : "";
+        cbpAutoLoaded = true;
+      } catch (err) {
+        // Fall back silently to saved morning baseline
+      }
+    }
+
     function updateCbpDirectLink() {
       const bridgeKey = document.getElementById("bridgeSelect").value;
       const lane = document.getElementById("laneSelect").value;
@@ -1381,8 +1390,8 @@
       }
 
       return {
-        minutes: historicalData[bridgeKey][lane],
-        source: "baseline"
+        minutes: cbpWaitData[bridgeKey][lane],
+        source: cbpAutoLoaded ? "auto" : "baseline"
       };
     }
 
@@ -1566,7 +1575,6 @@
       runPrediction();
     }
 
-    // Custom address buttons & Enter key handlers
     document.getElementById("btnLocateOrigin").addEventListener("click", () => geocodeCustomAddress("origin"));
     document.getElementById("customOriginInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -1583,7 +1591,6 @@
       }
     });
 
-    // Clear status hint when switching back to a preset dropdown option
     document.getElementById("originSelect").addEventListener("change", (e) => {
       if (e.target.value !== "custom") {
         document.getElementById("originAddrStatus").textContent = "";
@@ -1630,9 +1637,10 @@
       (id) => document.getElementById(id).addEventListener("change", runPrediction)
     );
 
-    // Initialize on page load
-    window.addEventListener("DOMContentLoaded", () => {
+    // Initialize on page load: load automated CBP feed first, then render prediction
+    window.addEventListener("DOMContentLoaded", async () => {
       initMap();
+      await loadAutomatedCbpFeed();
       updateLanguageLabels();
       runPrediction();
     });
