@@ -98,7 +98,7 @@
       margin: 20px auto;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: 390px 1fr;
+      grid-template-columns: 400px 1fr;
       gap: 20px;
     }
 
@@ -146,13 +146,14 @@
     }
 
     select,
+    input[type="text"],
     input[type="time"],
     input[type="number"] {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       background: #ffffff;
       color: var(--text);
     }
@@ -161,6 +162,53 @@
     input:focus {
       outline: 2px solid #93c5fd;
       border-color: var(--primary);
+    }
+
+    /* Custom Address Input Row */
+    .addr-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .addr-row input[type="text"] {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 0.83rem;
+      background: #f8fafc;
+    }
+
+    .addr-btn {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .addr-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .addr-status {
+      font-size: 0.74rem;
+      margin-top: 3px;
+      min-height: 16px;
+      color: var(--muted);
+    }
+
+    .addr-status.ok {
+      color: #166534;
+      font-weight: 600;
+    }
+
+    .addr-status.err {
+      color: #b45309;
+      font-weight: 600;
     }
 
     .row-2 {
@@ -451,7 +499,7 @@
       <p id="subtitleText">Smart Border-to-School Departure Predictor • El Paso – Cd. Juárez</p>
     </div>
     <div class="header-actions">
-      <span class="privacy-pill" id="privacyBadge">100% Local • Zero API Keys • No Data Saved</span>
+      <span class="privacy-pill" id="privacyBadge">100% Local • Zero API Keys • Addresses Never Saved</span>
       <button class="lang-btn" id="langToggle" type="button">Español</button>
     </div>
   </header>
@@ -461,16 +509,29 @@
     <section class="card">
       <h2 id="tripSettingsTitle">Trip & Crossing Details</h2>
 
+      <!-- 1. Juarez Starting Area or Custom Street Address -->
       <div class="form-group">
-        <label for="originSelect" id="lblOrigin">1. Ciudad Juárez Starting Area</label>
+        <label for="originSelect" id="lblOrigin">1. Ciudad Juárez Starting Location</label>
         <select id="originSelect">
           <option value="pronaf">Pronaf / Zona Dorada</option>
           <option value="centro">Zona Centro / Catedral</option>
           <option value="tecnologico">Las Torres / Av. Tecnológico</option>
           <option value="waterfill">Waterfill / Blvd. Zaragoza</option>
+          <option value="custom" id="optOriginCustom" hidden>Custom Juárez Address</option>
         </select>
+        <div class="addr-row">
+          <input
+            type="text"
+            id="customOriginInput"
+            placeholder="Or type Juárez street / intersection..."
+            aria-label="Custom Ciudad Juarez address"
+          />
+          <button type="button" class="addr-btn" id="btnLocateOrigin">Locate</button>
+        </div>
+        <div class="addr-status" id="originAddrStatus"></div>
       </div>
 
+      <!-- 2. Border Bridge -->
       <div class="form-group">
         <label for="bridgeSelect" id="lblBridge">2. Border Crossing Bridge</label>
         <select id="bridgeSelect">
@@ -480,6 +541,7 @@
         </select>
       </div>
 
+      <!-- 3. Crossing Lane -->
       <div class="form-group">
         <label for="laneSelect" id="lblLane">3. Crossing Lane</label>
         <select id="laneSelect">
@@ -490,16 +552,29 @@
         </select>
       </div>
 
+      <!-- 4. El Paso School or Custom Street Address -->
       <div class="form-group">
-        <label for="schoolSelect" id="lblSchool">4. El Paso Destination School</label>
+        <label for="schoolSelect" id="lblSchool">4. El Paso Destination (School or Address)</label>
         <select id="schoolSelect">
           <option value="ephigh">El Paso High School</option>
           <option value="bowie">Bowie High School</option>
           <option value="burges">Burges High School</option>
           <option value="ysleta">Ysleta High School</option>
+          <option value="custom" id="optSchoolCustom" hidden>Custom El Paso Address</option>
         </select>
+        <div class="addr-row">
+          <input
+            type="text"
+            id="customSchoolInput"
+            placeholder="Or type El Paso address / school..."
+            aria-label="Custom El Paso destination address"
+          />
+          <button type="button" class="addr-btn" id="btnLocateSchool">Locate</button>
+        </div>
+        <div class="addr-status" id="schoolAddrStatus"></div>
       </div>
 
+      <!-- 5 & 6. Bell Time & Safety Buffer -->
       <div class="row-2">
         <div class="form-group">
           <label for="bellTime" id="lblBell">5. First Bell Time</label>
@@ -515,6 +590,7 @@
         </div>
       </div>
 
+      <!-- 7. Live CBP Wait + Dynamic Direct Link -->
       <div class="form-group">
         <label for="liveCbpInput" id="lblLiveCbp">7. Live CBP Wait (optional min)</label>
         <input
@@ -525,7 +601,6 @@
           placeholder="Leave blank for saved baseline"
         />
 
-        <!-- Dynamic Individual Link to Official CBP Port Page -->
         <a
           id="cbpDirectLink"
           class="cbp-direct-link"
@@ -533,7 +608,7 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span id="cbpDirectLinkText">Open BOTA — General Vehicle Lane (bwt.cbp.gov)</span>
+          <span id="cbpDirectLinkText">Open BOTA — General Vehicle (bwt.cbp.gov)</span>
           <span>↗</span>
         </a>
 
@@ -706,7 +781,8 @@
         pronaf: { name: "Pronaf / Zona Dorada", lat: 31.7415, lng: -106.4520, svg: [255, 245] },
         centro: { name: "Zona Centro / Catedral", lat: 31.7385, lng: -106.4855, svg: [120, 250] },
         tecnologico: { name: "Las Torres / Av. Tecnológico", lat: 31.7015, lng: -106.4240, svg: [320, 305] },
-        waterfill: { name: "Waterfill / Blvd. Zaragoza", lat: 31.6810, lng: -106.3520, svg: [490, 275] }
+        waterfill: { name: "Waterfill / Blvd. Zaragoza", lat: 31.6810, lng: -106.3520, svg: [490, 275] },
+        custom: { name: "Custom Juárez Address", lat: 31.7415, lng: -106.4520, svg: [255, 245] }
       },
       bridges: {
         bota: {
@@ -738,7 +814,8 @@
         ephigh: { name: "El Paso High School", lat: 31.7735, lng: -106.4945, svg: [130, 68] },
         bowie: { name: "Bowie High School", lat: 31.7684, lng: -106.4628, svg: [240, 128] },
         burges: { name: "Burges High School", lat: 31.7892, lng: -106.4185, svg: [365, 58] },
-        ysleta: { name: "Ysleta High School", lat: 31.6938, lng: -106.3275, svg: [535, 118] }
+        ysleta: { name: "Ysleta High School", lat: 31.6938, lng: -106.3275, svg: [535, 118] },
+        custom: { name: "Custom El Paso Address", lat: 31.7735, lng: -106.4945, svg: [130, 68] }
       }
     };
 
@@ -774,10 +851,11 @@
     const i18n = {
       en: {
         subtitle: "Smart Border-to-School Departure Predictor • El Paso – Cd. Juárez",
-        privacy: "100% Local • Zero API Keys • No Data Saved",
+        privacy: "100% Local • Zero API Keys • Addresses Never Saved",
         langBtn: "Español",
         tripTitle: "Trip & Crossing Details",
-        lblOrigin: "1. Ciudad Juárez Starting Area",
+        lblOrigin: "1. Ciudad Juárez Starting Location",
+        originPlaceholder: "Or type Juárez street / intersection...",
         lblBridge: "2. Border Crossing Bridge",
         optBridgeBota: "Bridge of the Americas (BOTA / Cordova)",
         optBridgePdn: "Paso del Norte (Santa Fe / Downtown)",
@@ -795,7 +873,13 @@
         },
         cbpLinkPrefix: "Open",
         cbpLinkSuffix: "(bwt.cbp.gov)",
-        lblSchool: "4. El Paso Destination School",
+        lblSchool: "4. El Paso Destination (School or Address)",
+        schoolPlaceholder: "Or type El Paso address / school...",
+        locateBtn: "Locate",
+        searchingAddr: "Looking up address...",
+        addrNotFound: "Address not found in El Paso–Juárez—try adding street & city.",
+        addrOffline: "Offline mode—using selected preset area.",
+        addrLocatedPrefix: "Located:",
         lblBell: "5. First Bell Time",
         lblBuffer: "6. Safety Buffer",
         lblLiveCbp: "7. Live CBP Wait (optional min)",
@@ -825,10 +909,11 @@
       },
       es: {
         subtitle: "Predictor Inteligente de Salida a la Escuela • El Paso – Cd. Juárez",
-        privacy: "100% Local • Sin Claves API • Sin Guardar Datos",
+        privacy: "100% Local • Sin Claves API • Direcciones No Guardadas",
         langBtn: "English",
         tripTitle: "Detalles del Viaje y Cruce",
-        lblOrigin: "1. Zona de Salida en Ciudad Juárez",
+        lblOrigin: "1. Punto de Salida en Ciudad Juárez",
+        originPlaceholder: "O escribe calle / cruce en Juárez...",
         lblBridge: "2. Puente Internacional",
         optBridgeBota: "Puente Libre / Córdoba-Américas (BOTA)",
         optBridgePdn: "Paso del Norte (Av. Juárez / Santa Fe)",
@@ -846,7 +931,13 @@
         },
         cbpLinkPrefix: "Abrir",
         cbpLinkSuffix: "(bwt.cbp.gov)",
-        lblSchool: "4. Escuela Destino en El Paso",
+        lblSchool: "4. Destino en El Paso (Escuela o Dirección)",
+        schoolPlaceholder: "O escribe dirección / escuela en El Paso...",
+        locateBtn: "Buscar",
+        searchingAddr: "Buscando dirección...",
+        addrNotFound: "Dirección no encontrada en El Paso–Juárez—intenta agregar calle y ciudad.",
+        addrOffline: "Modo sin conexión—usando zona seleccionada.",
+        addrLocatedPrefix: "Ubicado:",
         lblBell: "5. Hora de Entrada (Primera Campana)",
         lblBuffer: "6. Margen de Seguridad",
         lblLiveCbp: "7. Espera CBP en Vivo (min opcional)",
@@ -877,7 +968,119 @@
     };
 
     // =========================================================================
-    // 3. LEAFLET + OPENSTREETMAP & OFFLINE SVG FALLBACK CONTROLLER
+    // 3. CUSTOM STREET ADDRESS GEOCODER (KEYLESS OPENSTREETMAP NOMINATIM)
+    // =========================================================================
+    function latLngToSvg(lat, lng, isJuarez) {
+      // Map longitude (-106.52 west to -106.31 east) -> x (75 to 555)
+      const xRatio = Math.max(0, Math.min(1, (lng - (-106.52)) / ((-106.31) - (-106.52))));
+      const x = Math.round(75 + xRatio * 480);
+
+      if (isJuarez) {
+        // Juarez latitude (31.755 river down to 31.64 south) -> y (198 to 325)
+        const yRatio = Math.max(0, Math.min(1, (31.755 - lat) / (31.755 - 31.64)));
+        return [x, Math.round(198 + yRatio * 127)];
+      } else {
+        // El Paso latitude (31.83 north down to 31.745 river) -> y (40 to 162)
+        const yRatio = Math.max(0, Math.min(1, (31.83 - lat) / (31.83 - 31.745)));
+        return [x, Math.round(40 + yRatio * 122)];
+      }
+    }
+
+    function haversineRoadMiles(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 3958.8; // Earth radius in miles
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      const straightMiles = 2 * R * Math.asin(Math.sqrt(a));
+      // Multiply by 1.28 urban road factor for offline fallback
+      return Math.max(0.8, Number((straightMiles * 1.28).toFixed(1)));
+    }
+
+    async function geocodeCustomAddress(side) {
+      const t = i18n[currentLang];
+      const isJuarez = side === "origin";
+      const inputEl = document.getElementById(isJuarez ? "customOriginInput" : "customSchoolInput");
+      const statusEl = document.getElementById(isJuarez ? "originAddrStatus" : "schoolAddrStatus");
+      const selectEl = document.getElementById(isJuarez ? "originSelect" : "schoolSelect");
+      const customOpt = document.getElementById(isJuarez ? "optOriginCustom" : "optSchoolCustom");
+
+      const rawText = inputEl.value.trim();
+      if (!rawText) {
+        statusEl.className = "addr-status";
+        statusEl.textContent = "";
+        return;
+      }
+
+      statusEl.className = "addr-status";
+      statusEl.textContent = t.searchingAddr;
+
+      // Add local metro context if not already typed
+      const lower = rawText.toLowerCase();
+      let fullQuery = rawText;
+      if (isJuarez && !lower.includes("juarez") && !lower.includes("juárez")) {
+        fullQuery += ", Ciudad Juárez, Chihuahua, Mexico";
+      } else if (!isJuarez && !lower.includes("el paso")) {
+        fullQuery += ", El Paso, TX, USA";
+      }
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const url =
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1` +
+          `&viewbox=-106.68,31.95,-106.15,31.50&q=${encodeURIComponent(fullQuery)}`;
+
+        const res = await fetch(url, {
+          signal: controller.signal,
+          headers: { "Accept-Language": currentLang }
+        });
+        clearTimeout(timer);
+
+        if (!res.ok) throw new Error("Lookup unavailable");
+        const results = await res.json();
+
+        if (!Array.isArray(results) || results.length === 0) {
+          statusEl.className = "addr-status err";
+          statusEl.textContent = t.addrNotFound;
+          return;
+        }
+
+        const lat = parseFloat(results[0].lat);
+        const lng = parseFloat(results[0].lon);
+
+        // Verify coordinates are inside the El Paso - Ciudad Juarez metro area
+        if (isNaN(lat) || isNaN(lng) || lat < 31.35 || lat > 32.15 || lng < -106.85 || lng > -106.05) {
+          statusEl.className = "addr-status err";
+          statusEl.textContent = t.addrNotFound;
+          return;
+        }
+
+        const shortLabel = rawText.length > 36 ? rawText.slice(0, 36) + "…" : rawText;
+        const targetObj = isJuarez ? locations.origins.custom : locations.schools.custom;
+        targetObj.name = shortLabel;
+        targetObj.lat = lat;
+        targetObj.lng = lng;
+        targetObj.svg = latLngToSvg(lat, lng, isJuarez);
+
+        customOpt.hidden = false;
+        customOpt.textContent = `📍 ${shortLabel}`;
+        selectEl.value = "custom";
+
+        statusEl.className = "addr-status ok";
+        statusEl.textContent = `${t.addrLocatedPrefix} ${shortLabel}`;
+
+        runPrediction();
+      } catch (err) {
+        statusEl.className = "addr-status err";
+        statusEl.textContent = t.addrOffline;
+      }
+    }
+
+    // =========================================================================
+    // 4. LEAFLET + OPENSTREETMAP & OFFLINE SVG FALLBACK CONTROLLER
     // =========================================================================
     let map = null;
     let routeLayerGroup = null;
@@ -971,18 +1174,28 @@
 
     // Fetch real road geometry & exact driving distance from free OSRM public server
     async function getRealRoadRoute(originObj, bridgeObj, schoolObj, lane) {
-      const keyJ = `${document.getElementById("originSelect").value}-${document.getElementById("bridgeSelect").value}`;
-      const keyE = `${document.getElementById("bridgeSelect").value}-${document.getElementById("schoolSelect").value}`;
-      const backupJuarezMiles = fallbackRoadMiles.juarez[keyJ] || 4.5;
-      const backupElPasoMiles = fallbackRoadMiles.elpaso[keyE] || 5.0;
+      const originVal = document.getElementById("originSelect").value;
+      const bridgeVal = document.getElementById("bridgeSelect").value;
+      const schoolVal = document.getElementById("schoolSelect").value;
+
+      const keyJ = `${originVal}-${bridgeVal}`;
+      const keyE = `${bridgeVal}-${schoolVal}`;
+
+      const backupJuarezMiles =
+        fallbackRoadMiles.juarez[keyJ] ||
+        haversineRoadMiles(originObj.lat, originObj.lng, bridgeObj.lat, bridgeObj.lng);
+
+      const backupElPasoMiles =
+        fallbackRoadMiles.elpaso[keyE] ||
+        haversineRoadMiles(bridgeObj.lat, bridgeObj.lng, schoolObj.lat, schoolObj.lng);
 
       let result = {
         juarezMiles: backupJuarezMiles,
-        juarezBaseMin: Math.round((backupJuarezMiles / 22) * 60),
+        juarezBaseMin: Math.max(4, Math.round((backupJuarezMiles / 22) * 60)),
         elpasoMiles: backupElPasoMiles,
         elpasoBaseMin: lane === "pedestrian"
-          ? Math.round((backupElPasoMiles / 18) * 60) + 6
-          : Math.round((backupElPasoMiles / 32) * 60),
+          ? Math.max(6, Math.round((backupElPasoMiles / 18) * 60) + 6)
+          : Math.max(4, Math.round((backupElPasoMiles / 32) * 60)),
         juarezCoords: [[originObj.lat, originObj.lng], [bridgeObj.lat, bridgeObj.lng]],
         elpasoCoords: [[bridgeObj.lat, bridgeObj.lng], [schoolObj.lat, schoolObj.lng]],
         fromOsrm: false
@@ -1056,15 +1269,15 @@
 
       document.getElementById("svgOriginPin").setAttribute("cx", ox);
       document.getElementById("svgOriginPin").setAttribute("cy", oy);
-      document.getElementById("svgOriginLabel").setAttribute("x", ox + 10);
+      document.getElementById("svgOriginLabel").setAttribute("x", Math.min(520, ox + 10));
       document.getElementById("svgOriginLabel").setAttribute("y", oy + 4);
-      document.getElementById("svgOriginLabel").textContent = originObj.name.split("/")[0].trim();
+      document.getElementById("svgOriginLabel").textContent = originObj.name.split("/")[0].trim().slice(0, 18);
 
       document.getElementById("svgSchoolPin").setAttribute("cx", sx);
       document.getElementById("svgSchoolPin").setAttribute("cy", sy);
-      document.getElementById("svgSchoolLabel").setAttribute("x", sx + 10);
+      document.getElementById("svgSchoolLabel").setAttribute("x", Math.min(520, sx + 10));
       document.getElementById("svgSchoolLabel").setAttribute("y", sy + 4);
-      document.getElementById("svgSchoolLabel").textContent = schoolObj.name.replace(" High School", "");
+      document.getElementById("svgSchoolLabel").textContent = schoolObj.name.replace(" High School", "").slice(0, 18);
 
       ["bota", "pdn", "ysz"].forEach((key) => {
         const circle = document.querySelector(`#node-${key} circle`);
@@ -1109,7 +1322,7 @@
         weight: 2,
         fillOpacity: 1
       })
-        .bindPopup(`<strong>School:</strong> ${schoolObj.name}`)
+        .bindPopup(`<strong>Destination:</strong> ${schoolObj.name}`)
         .addTo(routeLayerGroup);
 
       Object.entries(locations.bridges).forEach(([key, b]) => {
@@ -1140,7 +1353,7 @@
     }
 
     // =========================================================================
-    // 4. DYNAMIC CBP INDIVIDUAL LINK + HYBRID WAIT RESOLVER
+    // 5. DYNAMIC CBP INDIVIDUAL LINK + HYBRID WAIT RESOLVER
     // =========================================================================
     function updateCbpDirectLink() {
       const bridgeKey = document.getElementById("bridgeSelect").value;
@@ -1167,7 +1380,6 @@
         };
       }
 
-      // Return saved El Paso morning baseline cleanly without blocked proxy calls
       return {
         minutes: historicalData[bridgeKey][lane],
         source: "baseline"
@@ -1180,16 +1392,13 @@
     }
 
     // =========================================================================
-    // 5. AI MORNING RUSH-HOUR TRAFFIC & BORDER SURGE MODEL
+    // 6. AI MORNING RUSH-HOUR TRAFFIC & BORDER SURGE MODEL
     // =========================================================================
     function computeAiSurgeAndTraffic(bellTimeStr, lane, baseBorderMin, juarezBaseMin, elpasoBaseMin) {
       const [hh, mm] = bellTimeStr.split(":").map(Number);
       const bellMinutes = hh * 60 + mm;
-
-      // Estimate crossing window (roughly 45 min before first bell)
       const estCrossMin = bellMinutes - 45;
 
-      // Morning rush-hour traffic multiplier (peaks between 6:30 AM and 8:15 AM)
       let trafficFactor = 1.08;
       if (estCrossMin >= 390 && estCrossMin <= 495) {
         trafficFactor = 1.32;
@@ -1232,7 +1441,7 @@
     }
 
     // =========================================================================
-    // 6. MAIN PREDICTION ORCHESTRATOR
+    // 7. MAIN PREDICTION ORCHESTRATOR
     // =========================================================================
     async function runPrediction() {
       const originKey = document.getElementById("originSelect").value;
@@ -1242,20 +1451,15 @@
       const bellTime = document.getElementById("bellTime").value || "08:00";
       const bufferMin = parseInt(document.getElementById("bufferSelect").value, 10) || 15;
 
-      // Update the individual CBP link to match the selected bridge & lane
       updateCbpDirectLink();
 
       const originObj = locations.origins[originKey];
       const bridgeObj = locations.bridges[bridgeKey];
       const schoolObj = locations.schools[schoolKey];
 
-      // 1. Get CBP base wait (manual live override or saved baseline)
       const cbpResult = getCbpWaitMinutes(bridgeKey, lane);
-
-      // 2. Get real road route & miles (OSRM or road-distance fallback)
       const routeStats = await getRealRoadRoute(originObj, bridgeObj, schoolObj, lane);
 
-      // 3. Apply AI morning rush-hour traffic + border surge model
       const ai = computeAiSurgeAndTraffic(
         bellTime,
         lane,
@@ -1268,7 +1472,6 @@
       const totalTripMin = ai.juarezTotalMin + totalBorderMin + ai.elpasoTotalMin + bufferMin;
       const leaveClockStr = formatClockTime(ai.bellMinutes - totalTripMin);
 
-      // 4. Update UI numbers & status badges
       document.getElementById("leaveTimeDisplay").textContent = leaveClockStr;
       document.getElementById("totalMinutesDisplay").textContent = `${totalTripMin} min`;
       updateCbpStatusPill(cbpResult.source);
@@ -1303,12 +1506,11 @@
           `y suma <strong>+${ai.aiBorderSurge} min</strong> por el aumento esperado en la fila.`;
       }
 
-      // 5. Render Map Routes
       drawRoutesOnMaps(originObj, bridgeKey, bridgeObj, schoolObj, routeStats);
     }
 
     // =========================================================================
-    // 7. EVENT LISTENERS & LANGUAGE TOGGLE
+    // 8. EVENT LISTENERS & LANGUAGE TOGGLE
     // =========================================================================
     function updateLanguageLabels() {
       const t = i18n[currentLang];
@@ -1317,6 +1519,8 @@
       document.getElementById("langToggle").textContent = t.langBtn;
       document.getElementById("tripSettingsTitle").textContent = t.tripTitle;
       document.getElementById("lblOrigin").textContent = t.lblOrigin;
+      document.getElementById("customOriginInput").placeholder = t.originPlaceholder;
+      document.getElementById("btnLocateOrigin").textContent = t.locateBtn;
       document.getElementById("lblBridge").textContent = t.lblBridge;
       document.getElementById("optBridgeBota").textContent = t.optBridgeBota;
       document.getElementById("optBridgePdn").textContent = t.optBridgePdn;
@@ -1327,6 +1531,8 @@
       document.getElementById("optLaneSentri").textContent = t.optLaneSentri;
       document.getElementById("optLanePed").textContent = t.optLanePed;
       document.getElementById("lblSchool").textContent = t.lblSchool;
+      document.getElementById("customSchoolInput").placeholder = t.schoolPlaceholder;
+      document.getElementById("btnLocateSchool").textContent = t.locateBtn;
       document.getElementById("lblBell").textContent = t.lblBell;
       document.getElementById("lblBuffer").textContent = t.lblBuffer;
       document.getElementById("lblLiveCbp").textContent = t.lblLiveCbp;
@@ -1360,7 +1566,38 @@
       runPrediction();
     }
 
-    // Focus the Live CBP input box when clicking the link so it is ready on return
+    // Custom address buttons & Enter key handlers
+    document.getElementById("btnLocateOrigin").addEventListener("click", () => geocodeCustomAddress("origin"));
+    document.getElementById("customOriginInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        geocodeCustomAddress("origin");
+      }
+    });
+
+    document.getElementById("btnLocateSchool").addEventListener("click", () => geocodeCustomAddress("school"));
+    document.getElementById("customSchoolInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        geocodeCustomAddress("school");
+      }
+    });
+
+    // Clear status hint when switching back to a preset dropdown option
+    document.getElementById("originSelect").addEventListener("change", (e) => {
+      if (e.target.value !== "custom") {
+        document.getElementById("originAddrStatus").textContent = "";
+      }
+      runPrediction();
+    });
+
+    document.getElementById("schoolSelect").addEventListener("change", (e) => {
+      if (e.target.value !== "custom") {
+        document.getElementById("schoolAddrStatus").textContent = "";
+      }
+      runPrediction();
+    });
+
     document.getElementById("cbpDirectLink").addEventListener("click", () => {
       setTimeout(() => {
         document.getElementById("liveCbpInput").focus();
@@ -1389,7 +1626,7 @@
 
     document.getElementById("predictBtn").addEventListener("click", runPrediction);
     document.getElementById("liveCbpInput").addEventListener("input", runPrediction);
-    ["originSelect", "bridgeSelect", "laneSelect", "schoolSelect", "bellTime", "bufferSelect"].forEach(
+    ["bridgeSelect", "laneSelect", "bellTime", "bufferSelect"].forEach(
       (id) => document.getElementById(id).addEventListener("change", runPrediction)
     );
 
