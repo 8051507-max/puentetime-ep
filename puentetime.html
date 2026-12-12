@@ -172,7 +172,39 @@
     .hint {
       font-size: 0.75rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 4px;
+    }
+
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .cbp-link-btn {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .cbp-link-btn:hover {
+      background: #dbeafe;
     }
 
     .predict-btn {
@@ -341,21 +373,6 @@
       gap: 8px;
     }
 
-    .mini-btn {
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      color: #334155;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .mini-btn:hover {
-      background: #e2e8f0;
-    }
-
     #leafletMap {
       width: 100%;
       height: 360px;
@@ -487,7 +504,16 @@
           placeholder="Leave blank for saved baseline"
         />
         <div class="hint" id="liveCbpHint">
-          Check bwt.cbp.gov and type current minutes here for live calculations.
+          Open the live CBP window for your selected bridge or tap a preset below:
+        </div>
+        <div class="quick-bar">
+          <button type="button" class="mini-btn cbp-link-btn" id="btnCheckCbp" onclick="openCbpPopup()">
+            Check Live CBP ↗
+          </button>
+          <button type="button" class="mini-btn" onclick="setCbpQuick(35)">35m</button>
+          <button type="button" class="mini-btn" onclick="setCbpQuick(60)">60m</button>
+          <button type="button" class="mini-btn" onclick="setCbpQuick(85)">85m</button>
+          <button type="button" class="mini-btn" id="btnBaseline" onclick="setCbpQuick('')">Baseline</button>
         </div>
       </div>
 
@@ -653,7 +679,7 @@
         bota: {
           name: "Bridge of the Americas (BOTA)",
           short: "BOTA",
-          cbpKeyword: "Bridge of the Americas",
+          cbpPortCode: "06240201",
           lat: 31.7651,
           lng: -106.4514,
           svg: [295, 180]
@@ -661,7 +687,7 @@
         pdn: {
           name: "Paso del Norte (Santa Fe)",
           short: "Paso del Norte",
-          cbpKeyword: "Paso Del Norte",
+          cbpPortCode: "06240202",
           lat: 31.7493,
           lng: -106.4870,
           svg: [115, 180]
@@ -669,7 +695,7 @@
         ysz: {
           name: "Ysleta – Zaragoza Bridge",
           short: "Ysleta–Zaragoza",
-          cbpKeyword: "Ysleta",
+          cbpPortCode: "06240203",
           lat: 31.6745,
           lng: -106.3372,
           svg: [520, 180]
@@ -733,7 +759,9 @@
         lblBuffer: "6. Safety Buffer",
         lblLiveCbp: "7. Live CBP Wait (optional min)",
         livePlaceholder: "Leave blank for saved baseline",
-        liveHint: "Check bwt.cbp.gov and type current minutes here for live calculations.",
+        liveHint: "Open the live CBP window for your selected bridge or tap a preset below:",
+        btnCheckCbp: "Check Live CBP ↗",
+        btnBaseline: "Baseline",
         predictBtn: "Predict Leave-Home Time",
         predTitle: "AI Departure Recommendation",
         leaveLabel: "Recommended Leave-Home Time",
@@ -750,7 +778,6 @@
         legBridge: "Selected Port of Entry",
         legElPaso: "El Paso Highway Route to School",
         cbpManual: "CBP: Live wait entered manually",
-        cbpLive: "CBP: Live feed connected",
         cbpOffline: "CBP: Using saved morning baseline (offline-safe)",
         mapOnline: "Map & Roads: OpenStreetMap + Real OSRM Roads",
         mapOffline: "Map & Roads: Offline Highway Backup (Road Miles)"
@@ -775,7 +802,9 @@
         lblBuffer: "6. Margen de Seguridad",
         lblLiveCbp: "7. Espera CBP en Vivo (min opcional)",
         livePlaceholder: "Dejar en blanco para promedio guardado",
-        liveHint: "Consulta bwt.cbp.gov y escribe los minutos actuales aquí.",
+        liveHint: "Abre la ventana oficial de CBP para tu puente o elige un tiempo rápido:",
+        btnCheckCbp: "Ver CBP en Vivo ↗",
+        btnBaseline: "Promedio",
         predictBtn: "Calcular Hora de Salida",
         predTitle: "Recomendación de Salida con IA",
         leaveLabel: "Hora Recomendada para Salir de Casa",
@@ -792,7 +821,6 @@
         legBridge: "Puente Seleccionado",
         legElPaso: "Ruta por Carretera en El Paso",
         cbpManual: "CBP: Tiempo en vivo ingresado manualmente",
-        cbpLive: "CBP: Datos en vivo conectados",
         cbpOffline: "CBP: Usando promedio matutino guardado (modo seguro)",
         mapOnline: "Mapa y Rutas: OpenStreetMap + Calles Reales OSRM",
         mapOffline: "Mapa y Rutas: Respaldo Vial Offline (Millas Reales)"
@@ -885,10 +913,6 @@
         pill.className = "status-pill status-ok";
         dot.className = "dot dot-ok";
         text.textContent = t.cbpManual;
-      } else if (source === "live") {
-        pill.className = "status-pill status-ok";
-        dot.className = "dot dot-ok";
-        text.textContent = t.cbpLive;
       } else {
         pill.className = "status-pill status-warn";
         dot.className = "dot dot-warn";
@@ -1067,9 +1091,9 @@
     }
 
     // =========================================================================
-    // 4. LIVE CBP FETCH (TWO-RELAY FALLBACK) + OFFLINE-SAFE BASELINE
+    // 4. HYBRID CBP WAIT RESOLVER (MANUAL LIVE OVERRIDE + OFFLINE-SAFE BASELINE)
     // =========================================================================
-    async function getCbpWaitMinutes(bridgeKey, lane) {
+    function getCbpWaitMinutes(bridgeKey, lane) {
       const rawInput = document.getElementById("liveCbpInput").value.trim();
       if (rawInput !== "" && !isNaN(Number(rawInput))) {
         const clamped = Math.max(0, Math.min(300, Math.round(Number(rawInput))));
@@ -1079,57 +1103,30 @@
         };
       }
 
-      const baseline = historicalData[bridgeKey][lane];
+      // Return saved El Paso morning baseline cleanly without blocked proxy calls
+      return {
+        minutes: historicalData[bridgeKey][lane],
+        source: "baseline"
+      };
+    }
 
-      // Skip proxy fetches when opened as a local file://
-      if (window.location.protocol === "file:") {
-        return { minutes: baseline, source: "baseline" };
-      }
+    function openCbpPopup() {
+      const bridgeKey = document.getElementById("bridgeSelect").value;
+      const lane = document.getElementById("laneSelect").value;
+      const portCode = locations.bridges[bridgeKey].cbpPortCode;
+      const modeSegment = lane === "pedestrian" ? "PED" : "POV";
+      const directUrl = `https://bwt.cbp.gov/details/${portCode}/${modeSegment}`;
 
-      const targetCbpUrl = `https://bwt.cbp.gov/api/bwtnew?_=${Date.now()}`;
-      const proxyEndpoints = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetCbpUrl)}`,
-        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetCbpUrl)}`
-      ];
+      window.open(
+        directUrl,
+        "cbpLiveWindow",
+        "width=480,height=640,scrollbars=yes,resizable=yes"
+      );
+    }
 
-      for (const endpoint of proxyEndpoints) {
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 3200);
-          const res = await fetch(endpoint, { signal: controller.signal });
-          clearTimeout(timer);
-
-          if (!res.ok) continue;
-          const ports = await res.json();
-          if (!Array.isArray(ports)) continue;
-
-          const keyword = locations.bridges[bridgeKey].cbpKeyword.toLowerCase();
-          const port = ports.find(
-            (p) =>
-              p.port_name &&
-              p.port_name.toLowerCase().includes("el paso") &&
-              ((p.crossing_name || "").toLowerCase().includes(keyword) ||
-                (p.port_name || "").toLowerCase().includes(keyword))
-          );
-
-          if (port) {
-            let delayStr = "";
-            if (lane === "general") delayStr = port.passenger_vehicle_lanes?.standard_lanes?.delay_minutes;
-            if (lane === "ready") delayStr = port.passenger_vehicle_lanes?.ready_lanes?.delay_minutes;
-            if (lane === "sentri") delayStr = port.passenger_vehicle_lanes?.NEXUS_SENTRI_lanes?.delay_minutes;
-            if (lane === "pedestrian") delayStr = port.pedestrian_lanes?.standard_lanes?.delay_minutes;
-
-            const parsed = parseInt(delayStr, 10);
-            if (!isNaN(parsed) && parsed >= 0) {
-              return { minutes: parsed, source: "live" };
-            }
-          }
-        } catch (e) {
-          // Try next relay silently
-        }
-      }
-
-      return { minutes: baseline, source: "baseline" };
+    function setCbpQuick(val) {
+      document.getElementById("liveCbpInput").value = val;
+      runPrediction();
     }
 
     // =========================================================================
@@ -1199,8 +1196,8 @@
       const bridgeObj = locations.bridges[bridgeKey];
       const schoolObj = locations.schools[schoolKey];
 
-      // 1. Get CBP base wait (manual, live feed, or saved baseline)
-      const cbpResult = await getCbpWaitMinutes(bridgeKey, lane);
+      // 1. Get CBP base wait (manual live override or saved baseline)
+      const cbpResult = getCbpWaitMinutes(bridgeKey, lane);
 
       // 2. Get real road route & miles (OSRM or road-distance fallback)
       const routeStats = await getRealRoadRoute(originObj, bridgeObj, schoolObj, lane);
@@ -1282,6 +1279,8 @@
       document.getElementById("lblLiveCbp").textContent = t.lblLiveCbp;
       document.getElementById("liveCbpInput").placeholder = t.livePlaceholder;
       document.getElementById("liveCbpHint").textContent = t.liveHint;
+      document.getElementById("btnCheckCbp").textContent = t.btnCheckCbp;
+      document.getElementById("btnBaseline").textContent = t.btnBaseline;
       document.getElementById("predictBtn").textContent = t.predictBtn;
       document.getElementById("predictionTitle").textContent = t.predTitle;
       document.getElementById("leaveLabel").textContent = t.leaveLabel;
