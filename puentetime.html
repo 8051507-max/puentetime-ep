@@ -895,6 +895,10 @@
     // =========================================================================
     // 0. HISTORICAL TRAFFIC & BORDER WAIT PREDICTOR (ZERO API KEYS)
     // =========================================================================
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));
+    }
+
     class HistoricalTrafficPredictor {
       constructor(options = {}) {
         this.halfLifeHours = options.halfLifeHours ?? 72;
@@ -904,6 +908,7 @@
 
       loadHistory(records = []) {
         this.history = records
+          .filter(r => r && r.waitMinutes !== null && r.waitMinutes !== undefined && r.waitMinutes !== "")
           .map((r) => ({
             timestampMs: typeof r.timestampMs === "number"
               ? r.timestampMs
@@ -983,7 +988,7 @@
           totalWeight += w;
         }
 
-        const historicalEstimate = totalWeight > 0 ? weightedSum / totalWeight : fallbackWait;
+        const historicalEstimate = exactSlotCount >= this.minBucketSamples && totalWeight > 0 ? weightedSum / totalWeight : fallbackWait;
 
         const minutesAhead = Math.max(0, (targetMs - Date.now()) / 60000);
         const hasLive = currentLiveWait != null && Number.isFinite(Number(currentLiveWait));
@@ -1589,6 +1594,7 @@
       ysz:  { general: 50, ready: 35, sentri: 14, pedestrian: 15 }
     };
 
+    const cbpBaseline = JSON.parse(JSON.stringify(cbpWaitData));
     let cbpUpdatedUtc = "";
     const cbpLaneAutoAvailable = {
       bota: { general: false, ready: false, sentri: false, pedestrian: false },
@@ -2160,7 +2166,7 @@
         weight: 2,
         fillOpacity: 1
       })
-        .bindPopup(`<strong>Start:</strong> ${originObj.name}`)
+        .bindPopup(`<strong>Start:</strong> ${escapeHtml(originObj.name)}`)
         .addTo(routeLayerGroup);
 
       L.circleMarker([schoolObj.lat, schoolObj.lng], {
@@ -2170,7 +2176,7 @@
         weight: 2,
         fillOpacity: 1
       })
-        .bindPopup(`<strong>School:</strong> ${schoolObj.name}`)
+        .bindPopup(`<strong>School:</strong> ${escapeHtml(schoolObj.name)}`)
         .addTo(routeLayerGroup);
 
       Object.entries(locations.bridges).forEach(([key, b]) => {
@@ -2187,6 +2193,7 @@
 
         marker.on("click", () => {
           document.getElementById("bridgeSelect").value = key;
+          document.getElementById("liveCbpInput").value = "";
           runPrediction();
         });
       });
@@ -2273,9 +2280,10 @@
         };
       }
 
-      const laneHasLiveValue = cbpLaneAutoAvailable[bridgeKey]?.[lane] === true;
+      const age = Date.now() - Date.parse(cbpUpdatedUtc.replace(" UTC", "Z").replace(" ", "T"));
+      const laneHasLiveValue = cbpLaneAutoAvailable[bridgeKey]?.[lane] === true && age >= -60000 && age <= 90 * 60000;
       return {
-        minutes: cbpWaitData[bridgeKey][lane],
+        minutes: laneHasLiveValue ? cbpWaitData[bridgeKey][lane] : cbpBaseline[bridgeKey][lane],
         source: laneHasLiveValue ? "auto" : "baseline"
       };
     }
@@ -2294,24 +2302,25 @@
       lane,
       baseBorderMin,
       juarezBaseMin,
-      elpasoBaseMin
+      elpasoBaseMin,
+      bufferMin = 15,
+      hasLiveWait = true
     }) {
       const [hh, mm] = bellTimeStr.split(":").map(Number);
       const bellMinutes = hh * 60 + mm;
 
       const now = new Date();
       const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
-      const estBridgeArrivalOffset = Math.round(elpasoBaseMin + baseBorderMin * 0.5 + 15);
+      if (targetDate <= now) targetDate.setDate(targetDate.getDate() + 1);
+      const estBridgeArrivalOffset = Math.round(elpasoBaseMin + baseBorderMin + bufferMin);
       targetDate.setMinutes(targetDate.getMinutes() - estBridgeArrivalOffset);
-      if (targetDate.getTime() < now.getTime() - 2 * 3600 * 1000) {
-        targetDate.setDate(targetDate.getDate() + 1);
-      }
+
 
       const histPred = trafficPredictor.predict({
         bridge: bridgeKey,
         lane,
         targetTime: targetDate,
-        currentLiveWait: baseBorderMin,
+        currentLiveWait: hasLiveWait ? baseBorderMin : null,
         fallbackWait: baseBorderMin
       });
 
@@ -2377,7 +2386,9 @@
         lane,
         baseBorderMin: cbpResult.minutes,
         juarezBaseMin: routeStats.juarezBaseMin,
-        elpasoBaseMin: routeStats.elpasoBaseMin
+        elpasoBaseMin: routeStats.elpasoBaseMin,
+        bufferMin,
+        hasLiveWait: cbpResult.source !== "baseline"
       });
 
       const totalTripMin = pred.juarezTotalMin + pred.totalBorderMin + pred.elpasoTotalMin + bufferMin;
@@ -2407,17 +2418,17 @@
 
       const histModeLabel = historyFileLoaded
         ? (currentLang === "en" ? "saved repo history" : "historial guardado")
-        : (currentLang === "en" ? "morning seed history" : "historial base matutino");
+        : (currentLang === "en" ? "simulated morning history" : "historial matutino simulado");
 
       const aiNote = document.getElementById("aiExplanation");
       if (currentLang === "en") {
         aiNote.innerHTML =
-          `<strong>AI Rush-Hour & History Insight:</strong> For an <strong>${bellTime}</strong> bell to <strong>${schoolObj.name}</strong> via <strong>${bridgeObj.short}</strong> (${lane.toUpperCase()}), ` +
+          `<strong>AI Rush-Hour & History Insight:</strong> For an <strong>${bellTime}</strong> bell to <strong>${escapeHtml(schoolObj.name)}</strong> via <strong>${bridgeObj.short}</strong> (${lane.toUpperCase()}), ` +
           `the predictor blends current wait (<strong>${pred.baseBorderMin}m</strong>) with <strong>${histModeLabel}</strong> (<strong>~${pred.historicalBaselineWait}m</strong>) ` +
           `for a <strong>${pred.totalBorderMin}m</strong> border estimate (typical range <strong>${pred.rangeLow}–${pred.rangeHigh}m</strong>) and a <strong>${pred.trafficFactor}x</strong> morning road factor across <strong>${(routeStats.juarezMiles + routeStats.elpasoMiles).toFixed(1)} road miles</strong>.`;
       } else {
         aiNote.innerHTML =
-          `<strong>Análisis de Hora Pico e Historial con IA:</strong> Para entrar a las <strong>${bellTime}</strong> en <strong>${schoolObj.name}</strong> por <strong>${bridgeObj.short}</strong> (${lane.toUpperCase()}), ` +
+          `<strong>Análisis de Hora Pico e Historial con IA:</strong> Para entrar a las <strong>${bellTime}</strong> en <strong>${escapeHtml(schoolObj.name)}</strong> por <strong>${bridgeObj.short}</strong> (${lane.toUpperCase()}), ` +
           `el modelo combina la espera actual (<strong>${pred.baseBorderMin}m</strong>) con el <strong>${histModeLabel}</strong> (<strong>~${pred.historicalBaselineWait}m</strong>) ` +
           `para estimar <strong>${pred.totalBorderMin}m</strong> en el puente (rango típico <strong>${pred.rangeLow}–${pred.rangeHigh}m</strong>) y un factor vial matutino de <strong>${pred.trafficFactor}x</strong> en <strong>${(routeStats.juarezMiles + routeStats.elpasoMiles).toFixed(1)} millas de carretera</strong>.`;
       }
@@ -2481,6 +2492,7 @@
 
     function selectBridgeFromSvg(bridgeKey) {
       document.getElementById("bridgeSelect").value = bridgeKey;
+      document.getElementById("liveCbpInput").value = "";
       runPrediction();
     }
 
@@ -2547,7 +2559,10 @@
     document.getElementById("predictBtn").addEventListener("click", runPrediction);
     document.getElementById("liveCbpInput").addEventListener("input", runPrediction);
     ["bridgeSelect", "laneSelect", "bellTime", "bufferSelect"].forEach(
-      (id) => document.getElementById(id).addEventListener("change", runPrediction)
+      (id) => document.getElementById(id).addEventListener("change", () => {
+        if (id === "bridgeSelect" || id === "laneSelect") document.getElementById("liveCbpInput").value = "";
+        runPrediction();
+      })
     );
 
     window.addEventListener("DOMContentLoaded", async () => {
@@ -2556,6 +2571,7 @@
       await loadAutomatedCbpFeed();
       updateLanguageLabels();
       runPrediction();
+      setInterval(async () => { await loadAutomatedCbpFeed(); runPrediction(); }, 5 * 60 * 1000);
     });
   </script>
 </body>
