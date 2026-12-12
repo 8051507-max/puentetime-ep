@@ -454,6 +454,8 @@
       display: inline-block;
     }
 
+    .status-error { background: #fee2e2; color: #991b1b; }
+    .dot-error { background: #dc2626; }
     .dot-ok {
       background: #10b981;
     }
@@ -1437,6 +1439,7 @@
 
     const cbpBaseline = JSON.parse(JSON.stringify(cbpWaitData));
     let cbpUpdatedUtc = "", cbpRetrievedUtc = "";
+    let cbpFeedError = "";
     const cbpLaneAutoAvailable = {
       bota: { general: false, ready: false, sentri: false, pedestrian: false },
       pdn: { general: false, ready: false, sentri: false, pedestrian: false },
@@ -1836,26 +1839,44 @@
       }
     }
 
+    function cbpDiagnostic(bridge, lane) {
+      const status = laneStatuses[bridge]?.[lane];
+      const report = reportedTimes[bridge]?.[lane];
+      const verified = Number.isFinite(Date.parse(report || ""));
+      const age = Date.now() - Date.parse(verified ? report : cbpRetrievedUtc);
+      if (cbpFeedError) return cbpFeedError;
+      if (status === "closed") return "201";
+      if (status === "pending") return "203";
+      if (status === "invalid") return "422";
+      if (!cbpLaneAutoAvailable[bridge]?.[lane]) return "202";
+      if (!Number.isFinite(age) || age < -60000) return "422";
+      if (age > 90 * 60000) return "204";
+      return verified ? "200" : "101";
+    }
+
     function updateCbpStatusPill(source) {
       lastCbpSource = source;
-      const pill = document.getElementById("cbpStatusPill");
-      const dot = document.getElementById("cbpStatusDot");
-      const text = document.getElementById("cbpStatusText");
-      const t = i18n[currentLang];
-
-      if (source === "manual") {
-        pill.className = "status-pill status-ok";
-        dot.className = "dot dot-ok";
-        text.textContent = t.cbpManual;
-      } else if (source === "auto") {
-        pill.className = "status-pill status-ok";
-        dot.className = "dot dot-ok";
-        text.textContent = t.cbpAuto(reportedTimes[document.getElementById("bridgeSelect").value]?.[document.getElementById("laneSelect").value] || "");
-      } else {
-        pill.className = "status-pill status-warn";
-        dot.className = "dot dot-warn";
-        text.textContent = source === "auto-unverified" ? (currentLang === "en" ? "CBP: Recently retrieved; report time unverified" : "CBP: Datos recién obtenidos; hora del reporte sin verificar") : t.cbpOffline;
-      }
+      const bridge = document.getElementById("bridgeSelect").value;
+      const lane = document.getElementById("laneSelect").value;
+      const code = cbpDiagnostic(bridge, lane);
+      const messages = {
+        "200": ["Live CBP — Available", "CBP en vivo — Disponible"],
+        "101": ["Report time unverified", "Hora del reporte sin verificar"],
+        "201": ["Lane closed", "Carril cerrado"],
+        "202": ["Wait time unavailable", "Tiempo de espera no disponible"],
+        "203": ["Awaiting CBP report", "Esperando reporte de CBP"],
+        "204": ["CBP data outdated", "Datos CBP desactualizados"],
+        "404": ["Data file not found", "Archivo de datos no encontrado"],
+        "503": ["Unable to retrieve CBP data", "No se pudieron obtener datos CBP"],
+        "422": ["Invalid CBP response", "Respuesta CBP inválida"]
+      };
+      const en = currentLang === "en";
+      const severity = code === "200" ? "ok" : ["201","404","503","422"].includes(code) ? "error" : "warn";
+      document.getElementById("cbpStatusPill").className = "status-pill status-" + severity;
+      document.getElementById("cbpStatusDot").className = "dot dot-" + severity;
+      const value = ["200","101"].includes(code) ? ` · ${cbpWaitData[bridge][lane]} min` : "";
+      const mode = source === "manual" ? (en ? " · Manual override" : " · Ajuste manual") : source === "baseline" && code !== "201" ? (en ? " · Baseline estimate" : " · Estimación de referencia") : "";
+      document.getElementById("cbpStatusText").textContent = `CBP-${code}: ${messages[code][en ? 0 : 1]}${value}${mode}`;
     }
 
     async function getRealRoadRoute(originObj, bridgeObj, schoolObj, lane) {
@@ -2052,12 +2073,16 @@
     // 5. AUTOMATED CBP JSON & HISTORY FEED LOADER
     // =========================================================================
     async function loadAutomatedCbpFeed() {
-      if (window.location.protocol === "file:") return;
+      if (window.location.protocol === "file:") { cbpFeedError = "503"; return; }
 
       try {
         const res = await fetch(`./cbp-waits.json?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
+        if (!res.ok) { cbpFeedError = res.status === 404 ? "404" : "503"; }
+        else {
+          let data;
+          try { data = await res.json(); } catch (_) { cbpFeedError = "422"; throw new Error("Invalid JSON"); }
+          if (!data || !["bota", "pdn", "ysz"].every(b => data[b] && typeof data[b] === "object" && ["general","ready","sentri","pedestrian"].every(l => Object.prototype.hasOwnProperty.call(data[b],l)))) { cbpFeedError = "422"; throw new Error("Invalid CBP schema"); }
+          cbpFeedError = "";
           ["bota", "pdn", "ysz"].forEach((bridgeKey) => {
             if (data[bridgeKey]) {
               ["general", "ready", "sentri", "pedestrian"].forEach((lane) => {
@@ -2076,7 +2101,7 @@
           cbpUpdatedUtc = typeof data.updated_utc === "string" ? data.updated_utc : "";
         }
       } catch (err) {
-        // Fall back silently to saved baseline
+        if (cbpFeedError !== "422") cbpFeedError = "503";
       }
 
       try {
@@ -2126,7 +2151,7 @@
       const reported = reportedTimes[bridgeKey]?.[lane];
       const verified = Number.isFinite(Date.parse(reported || ""));
       const age = Date.now() - Date.parse(verified ? reported : cbpRetrievedUtc);
-      const laneHasLiveValue = cbpLaneAutoAvailable[bridgeKey]?.[lane] === true && laneStatuses[bridgeKey]?.[lane] !== "closed" && age >= -60000 && age <= 90 * 60000;
+      const laneHasLiveValue = !cbpFeedError && cbpLaneAutoAvailable[bridgeKey]?.[lane] === true && laneStatuses[bridgeKey]?.[lane] !== "closed" && age >= -60000 && age <= 90 * 60000;
       return {
         minutes: laneHasLiveValue ? cbpWaitData[bridgeKey][lane] : cbpBaseline[bridgeKey][lane],
         source: laneHasLiveValue ? (verified ? "auto" : "auto-unverified") : "baseline"
@@ -2200,6 +2225,7 @@
       const schoolObj = locations.activeSchool;
 
       const cbpResult = getCbpWaitMinutes(bridgeKey, lane);
+      updateCbpStatusPill(cbpResult.source);
       const routeStats = await getRealRoadRoute(originObj, bridgeObj, schoolObj, lane);
       if (currentSeq !== predictionSeq) return;
 
@@ -2228,7 +2254,7 @@
         ? `${routeStats.juarezMiles} mi via Juárez roads (${pred.trafficFactor}x traffic)`
         : `${routeStats.juarezMiles} mi por vialidades de Juárez (tráfico ${pred.trafficFactor}x)`;
 
-      document.getElementById("m2Val").textContent = `${pred.totalBorderMin} min`;
+      document.getElementById("m2Val").textContent = closed ? "—" : `${pred.totalBorderMin} min`;
       document.getElementById("m2Sub").textContent = currentLang==='en' ? `${pred.days} historical days • unvalidated estimate` : `${pred.days} días históricos • estimación sin validar`;
       document.getElementById("m3Val").textContent = `${pred.elpasoTotalMin} min`;
       const shortSchool = schoolObj.name.replace(" High School", "").replace(" Elementary", "");
