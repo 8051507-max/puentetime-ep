@@ -1,0 +1,31 @@
+name: Import CBP historical averages
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cbp-historical-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Collect historical averages
+        run: node scripts/import-historical.cjs
+      - name: Save historical files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add cbp-baselines.json cbp-coverage.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Import CBP historical averages and coverage'
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1
