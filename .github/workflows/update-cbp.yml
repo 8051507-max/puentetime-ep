@@ -109,13 +109,21 @@ jobs:
           EOF
 
       - name: Evaluate forecasts
+        continue-on-error: true
         run: node scripts/evaluate.cjs
 
       - name: Commit updated wait times
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add cbp-waits.json cbp-history.json predictions.json accuracy.json
+          git add cbp-waits.json cbp-history.json
+          for file in predictions.json accuracy.json; do
+            if [ -f "$file" ]; then
+              git add "$file"
+            else
+              echo "::warning::Evaluation output missing: $file"
+            fi
+          done
           if ! git diff --staged --quiet; then
             git commit -m "Auto-update CBP wait times"
             git pull --rebase --autostash origin HEAD
