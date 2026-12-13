@@ -1,4 +1,3 @@
-
 name: Update CBP Border Wait Times
 
 on:
@@ -16,6 +15,7 @@ concurrency:
 jobs:
   fetch-cbp:
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -45,15 +45,11 @@ jobs:
               try:
                   d=datetime.strptime(str(port.get('date'))+' '+clock,'%m/%d/%Y '+('%I:%M:%S %p' if clock.count(':')==2 else '%I:%M %p'))
               except ValueError: return None
-              # A report clock later than the port clock may refer to yesterday.
-              try:
-                  port_clock=datetime.strptime(str(port.get('date'))+' '+str(port.get('time')),'%m/%d/%Y %H:%M:%S')
-                  if d>port_clock+timedelta(minutes=5): d-=timedelta(days=1)
-              except ValueError: pass
+              # CBP supplies a port date, not a separate lane date. Never invent yesterday.
               zone=(m[2] or '').upper()
               z=timezone(timedelta(hours=-7 if zone=='MST' else -6)) if zone in ('MST','MDT') else TZ
               d=d.replace(tzinfo=z).astimezone(timezone.utc)
-              return iso(d) if d<=now+timedelta(minutes=5) else None
+              return iso(d) if d<=now else None
           def save(path,data):
               with open(path+'.tmp','w') as f: json.dump(data,f,indent=2 if path=='cbp-waits.json' else None,allow_nan=False)
               os.replace(path+'.tmp',path)
@@ -70,16 +66,17 @@ jobs:
               now=datetime.now(timezone.utc); stamp=iso(now); cutoff=now-timedelta(days=365)
               waits={}; statuses={}; reports={}; raw_reports={}
               for port in ports:
+                  if not isinstance(port,dict): continue
                   b=PORTS.get(str(port.get('port_number')))
                   if not b: continue
                   pv=port.get('passenger_vehicle_lanes') or {}; ped=port.get('pedestrian_lanes') or {}
                   objects=dict(general=pv.get('standard_lanes'),ready=pv.get('ready_lanes'),sentri=pv.get('NEXUS_SENTRI_lanes'),pedestrian=ped.get('standard_lanes'))
                   waits[b]={}; statuses[b]={}; reports[b]={}; raw_reports[b]={}
                   for l,obj in objects.items():
-                      obj=obj or {}; raw=str(obj.get('delay_minutes','')).strip(); status=str(obj.get('operational_status','')).lower()
+                      obj=obj if isinstance(obj,dict) else {}; raw=str(obj.get('delay_minutes','')).strip(); status=str(obj.get('operational_status','')).lower()
                       closed='closed' in status or 'closed' in str(port.get('port_status','')).lower() or 'closed' in raw.lower()
                       val=int(raw) if raw.isdigit() and int(raw)<=1440 and not closed else None
-                      waits[b][l]=val; statuses[b][l]='closed' if closed else 'reported' if val is not None else 'pending' if 'pending' in status else 'unavailable'
+                      waits[b][l]=val; statuses[b][l]='closed' if closed else 'reported' if val is not None else 'pending' if 'pending' in (status+' '+raw.lower()) else 'unavailable'
                       reports[b][l]=report_time(port,obj,now); raw_reports[b][l]=obj.get('update_time')
               if set(waits)!=set(PORTS.values()): raise ValueError('Missing expected ports')
               history=[]
@@ -91,6 +88,10 @@ jobs:
                   if not isinstance(r,dict): continue
                   dt=parse(r.get('reported_utc') or r.get('timestamp')); v=r.get('waitMinutes'); b=r.get('bridge'); l=r.get('lane')
                   if not dt or not cutoff<=dt<=now+timedelta(minutes=5) or b not in waits or l not in LANES or type(v) not in (int,float) or not 0<=v<=1440: continue
+                  # Preserve legacy records but mark uncertain timestamps as ineligible.
+                  retrieved=parse(r.get('retrieved_utc'))
+                  if r.get('parser_version')!=3 and (not retrieved or not timedelta(0)<=retrieved-dt<=timedelta(minutes=90)):
+                      r['training_excluded']=True
                   key=(b,l,iso(dt))
                   if key not in keys: clean.append(r); keys.add(key)
               added=0
@@ -98,8 +99,8 @@ jobs:
                   for l,v in waits[b].items():
                       t=reports[b][l]; dt=parse(t)
                       # Unknown report times remain visible in current feed but are not training observations.
-                      if v is None or not dt or dt<cutoff or (b,l,t) in keys: continue
-                      clean.append(dict(timestamp=t,bridge=b,lane=l,waitMinutes=v,reported_utc=t,retrieved_utc=stamp,timestamp_source='cbp_reported',source='CBP')); keys.add((b,l,t)); added+=1
+                      if v is None or not dt or dt<cutoff or now-dt>timedelta(minutes=90) or (b,l,t) in keys: continue
+                      clean.append(dict(timestamp=t,bridge=b,lane=l,waitMinutes=v,reported_utc=t,retrieved_utc=stamp,timestamp_source='cbp_reported',source='CBP',parser_version=3)); keys.add((b,l,t)); added+=1
               clean.sort(key=lambda r:r['timestamp'])
               save('cbp-history.json',clean)
               save('cbp-waits.json',dict(updated_utc=now.strftime('%Y-%m-%d %H:%M UTC'),retrieved_utc=stamp,**waits,lane_status=statuses,reported_times=reports,raw_reported_times=raw_reports,history_records=len(clean),history_retention_days=365,collection_interval_minutes=5))
@@ -107,11 +108,14 @@ jobs:
           if __name__=='__main__': main()
           EOF
 
+      - name: Evaluate forecasts
+        run: node scripts/evaluate.cjs
+
       - name: Commit updated wait times
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add cbp-waits.json cbp-history.json
+          git add cbp-waits.json cbp-history.json predictions.json accuracy.json
           if ! git diff --staged --quiet; then
             git commit -m "Auto-update CBP wait times"
             git pull --rebase --autostash origin HEAD
