@@ -1,22 +1,22 @@
 {
-  "updated_utc": "2026-12-13 07:45 UTC",
-  "retrieved_utc": "2026-12-13T07:45:00Z",
+  "updated_utc": "2026-12-13 21:43 UTC",
+  "retrieved_utc": "2026-12-13T21:43:34Z",
   "bota": {
-    "general": 70,
-    "ready": 80,
+    "general": 68,
+    "ready": 65,
     "sentri": null,
-    "pedestrian": 1
+    "pedestrian": 2
   },
   "pdn": {
-    "general": null,
-    "ready": null,
-    "sentri": null,
-    "pedestrian": null
+    "general": 70,
+    "ready": 65,
+    "sentri": 10,
+    "pedestrian": 25
   },
   "ysz": {
     "general": null,
-    "ready": 65,
-    "sentri": 15,
+    "ready": 60,
+    "sentri": 5,
     "pedestrian": 5
   },
   "lane_status": {
@@ -27,10 +27,10 @@
       "pedestrian": "reported"
     },
     "pdn": {
-      "general": "pending",
-      "ready": "pending",
-      "sentri": "pending",
-      "pedestrian": "pending"
+      "general": "reported",
+      "ready": "reported",
+      "sentri": "reported",
+      "pedestrian": "reported"
     },
     "ysz": {
       "general": "closed",
@@ -41,45 +41,45 @@
   },
   "reported_times": {
     "bota": {
-      "general": "2026-12-13T07:00:00Z",
-      "ready": "2026-12-13T07:00:00Z",
+      "general": "2026-12-13T21:00:00Z",
+      "ready": "2026-12-13T21:00:00Z",
       "sentri": null,
-      "pedestrian": "2026-12-13T07:00:00Z"
+      "pedestrian": "2026-12-13T21:00:00Z"
     },
     "pdn": {
-      "general": null,
-      "ready": null,
-      "sentri": null,
-      "pedestrian": null
+      "general": "2026-12-13T21:00:00Z",
+      "ready": "2026-12-13T21:00:00Z",
+      "sentri": "2026-12-13T21:00:00Z",
+      "pedestrian": "2026-12-13T21:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2026-12-13T07:00:00Z",
-      "sentri": "2026-12-13T07:00:00Z",
-      "pedestrian": "2026-12-13T07:00:00Z"
+      "ready": "2026-12-13T21:00:00Z",
+      "sentri": "2026-12-13T21:00:00Z",
+      "pedestrian": "2026-12-13T21:00:00Z"
     }
   },
   "raw_reported_times": {
     "bota": {
-      "general": "At Midnight MST",
-      "ready": "At Midnight MST",
+      "general": "At 2:00 pm MST",
+      "ready": "At 2:00 pm MST",
       "sentri": "",
-      "pedestrian": "At Midnight MST"
+      "pedestrian": "At 2:00 pm MST"
     },
     "pdn": {
-      "general": "",
-      "ready": "",
-      "sentri": "",
-      "pedestrian": ""
+      "general": "At 2:00 pm MST",
+      "ready": "At 2:00 pm MST",
+      "sentri": "At 2:00 pm MST",
+      "pedestrian": "At 2:00 pm MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At Midnight MST",
-      "sentri": "At Midnight MST",
-      "pedestrian": "At Midnight MST"
+      "ready": "At 2:00 pm MST",
+      "sentri": "At 2:00 pm MST",
+      "pedestrian": "At 2:00 pm MST"
     }
   },
-  "history_records": 51,
+  "history_records": 61,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
