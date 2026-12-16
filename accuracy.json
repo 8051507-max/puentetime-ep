@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-16T19:08:53.841Z",
+  "updated": "2026-12-16T19:23:58.794Z",
   "metrics": [
     {
       "horizon": 30,
-      "n": 115,
-      "mae": 4.9,
-      "baseline_mae": 4.9
+      "n": 121,
+      "mae": 4.8,
+      "baseline_mae": 4.8
     },
     {
       "horizon": 60,
