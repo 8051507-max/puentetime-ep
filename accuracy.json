@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T07:53:50.367Z",
+  "updated": "2026-12-16T08:08:53.091Z",
   "metrics": [
     {
       "horizon": 30,
@@ -9,9 +9,9 @@
     },
     {
       "horizon": 60,
-      "n": 30,
-      "mae": 2.4,
-      "baseline_mae": 2.4
+      "n": 33,
+      "mae": 3.9,
+      "baseline_mae": 3.9
     },
     {
       "horizon": 120,
