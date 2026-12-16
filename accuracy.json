@@ -1,23 +1,23 @@
 {
-  "updated": "2026-12-16T09:08:53.605Z",
+  "updated": "2026-12-16T09:23:51.763Z",
   "metrics": [
     {
       "horizon": 30,
-      "n": 33,
-      "mae": 3.2,
-      "baseline_mae": 3.2
+      "n": 36,
+      "mae": 3.5,
+      "baseline_mae": 3.5
     },
     {
       "horizon": 60,
-      "n": 37,
-      "mae": 5.4,
-      "baseline_mae": 5.4
+      "n": 40,
+      "mae": 6,
+      "baseline_mae": 6
     },
     {
       "horizon": 120,
-      "n": 31,
-      "mae": 12.6,
-      "baseline_mae": 12.6
+      "n": 34,
+      "mae": 12.7,
+      "baseline_mae": 12.7
     }
   ]
 }
