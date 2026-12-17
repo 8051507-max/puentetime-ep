@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-16 23:38 UTC",
-  "retrieved_utc": "2026-12-16T23:38:50Z",
+  "updated_utc": "2026-12-17 00:08 UTC",
+  "retrieved_utc": "2026-12-17T00:08:50Z",
   "bota": {
     "general": 70,
     "ready": 70,
@@ -8,16 +8,16 @@
     "pedestrian": 10
   },
   "pdn": {
-    "general": 75,
-    "ready": 70,
-    "sentri": 1,
-    "pedestrian": 25
+    "general": 70,
+    "ready": 65,
+    "sentri": 3,
+    "pedestrian": 15
   },
   "ysz": {
     "general": null,
-    "ready": 70,
-    "sentri": 10,
-    "pedestrian": 15
+    "ready": 60,
+    "sentri": 1,
+    "pedestrian": 1
   },
   "lane_status": {
     "bota": {
@@ -47,16 +47,16 @@
       "pedestrian": "2026-12-16T23:00:00Z"
     },
     "pdn": {
-      "general": "2026-12-16T23:00:00Z",
-      "ready": "2026-12-16T23:00:00Z",
-      "sentri": "2026-12-16T23:00:00Z",
-      "pedestrian": "2026-12-16T23:00:00Z"
+      "general": "2026-12-17T00:00:00Z",
+      "ready": "2026-12-17T00:00:00Z",
+      "sentri": "2026-12-17T00:00:00Z",
+      "pedestrian": "2026-12-17T00:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2026-12-16T22:00:00Z",
-      "sentri": "2026-12-16T22:00:00Z",
-      "pedestrian": "2026-12-16T22:00:00Z"
+      "ready": "2026-12-16T23:00:00Z",
+      "sentri": "2026-12-16T23:00:00Z",
+      "pedestrian": "2026-12-16T23:00:00Z"
     }
   },
   "raw_reported_times": {
@@ -67,19 +67,19 @@
       "pedestrian": "At 4:00 pm MST"
     },
     "pdn": {
-      "general": "At 4:00 pm MST",
-      "ready": "At 4:00 pm MST",
-      "sentri": "At 4:00 pm MST",
-      "pedestrian": "At 4:00 pm MST"
+      "general": "At 5:00 pm MST",
+      "ready": "At 5:00 pm MST",
+      "sentri": "At 5:00 pm MST",
+      "pedestrian": "At 5:00 pm MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At 3:00 pm MST",
-      "sentri": "At 3:00 pm MST",
-      "pedestrian": "At 3:00 pm MST"
+      "ready": "At 4:00 pm MST",
+      "sentri": "At 4:00 pm MST",
+      "pedestrian": "At 4:00 pm MST"
     }
   },
-  "history_records": 268,
+  "history_records": 275,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
