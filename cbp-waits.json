@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-17 09:08 UTC",
-  "retrieved_utc": "2026-12-17T09:08:53Z",
+  "updated_utc": "2026-12-17 09:23 UTC",
+  "retrieved_utc": "2026-12-17T09:23:52Z",
   "bota": {
     "general": 45,
     "ready": 42,
@@ -8,14 +8,14 @@
     "pedestrian": 10
   },
   "pdn": {
-    "general": 20,
-    "ready": 15,
+    "general": 10,
+    "ready": 5,
     "sentri": 1,
     "pedestrian": 1
   },
   "ysz": {
     "general": null,
-    "ready": 20,
+    "ready": 1,
     "sentri": 1,
     "pedestrian": 1
   },
@@ -47,16 +47,16 @@
       "pedestrian": "2026-12-17T09:00:00Z"
     },
     "pdn": {
-      "general": "2026-12-17T08:00:00Z",
-      "ready": "2026-12-17T08:00:00Z",
-      "sentri": "2026-12-17T08:00:00Z",
-      "pedestrian": "2026-12-17T08:00:00Z"
+      "general": "2026-12-17T09:00:00Z",
+      "ready": "2026-12-17T09:00:00Z",
+      "sentri": "2026-12-17T09:00:00Z",
+      "pedestrian": "2026-12-17T09:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2026-12-17T08:00:00Z",
-      "sentri": "2026-12-17T08:00:00Z",
-      "pedestrian": "2026-12-17T08:00:00Z"
+      "ready": "2026-12-17T09:00:00Z",
+      "sentri": "2026-12-17T09:00:00Z",
+      "pedestrian": "2026-12-17T09:00:00Z"
     }
   },
   "raw_reported_times": {
@@ -67,19 +67,19 @@
       "pedestrian": "At 2:00 am MST"
     },
     "pdn": {
-      "general": "At 1:00 am MST",
-      "ready": "At 1:00 am MST",
-      "sentri": "At 1:00 am MST",
-      "pedestrian": "At 1:00 am MST"
+      "general": "At 2:00 am MST",
+      "ready": "At 2:00 am MST",
+      "sentri": "At 2:00 am MST",
+      "pedestrian": "At 2:00 am MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At 1:00 am MST",
-      "sentri": "At 1:00 am MST",
-      "pedestrian": "At 1:00 am MST"
+      "ready": "At 2:00 am MST",
+      "sentri": "At 2:00 am MST",
+      "pedestrian": "At 2:00 am MST"
     }
   },
-  "history_records": 347,
+  "history_records": 354,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
