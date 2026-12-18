@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-18 21:08 UTC",
-  "retrieved_utc": "2026-12-18T21:08:53Z",
+  "updated_utc": "2026-12-18 21:23 UTC",
+  "retrieved_utc": "2026-12-18T21:23:54Z",
   "bota": {
     "general": 85,
     "ready": 85,
@@ -16,8 +16,8 @@
   "ysz": {
     "general": null,
     "ready": 55,
-    "sentri": 15,
-    "pedestrian": 1
+    "sentri": 5,
+    "pedestrian": 5
   },
   "lane_status": {
     "bota": {
