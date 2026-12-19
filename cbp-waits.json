@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-19 19:54 UTC",
-  "retrieved_utc": "2026-12-19T19:54:04Z",
+  "updated_utc": "2026-12-19 20:09 UTC",
+  "retrieved_utc": "2026-12-19T20:09:56Z",
   "bota": {
     "general": 80,
     "ready": 70,
@@ -8,16 +8,16 @@
     "pedestrian": 20
   },
   "pdn": {
-    "general": 80,
-    "ready": 80,
+    "general": 90,
+    "ready": 90,
     "sentri": 1,
-    "pedestrian": 5
+    "pedestrian": 7
   },
   "ysz": {
     "general": null,
-    "ready": 45,
-    "sentri": 10,
-    "pedestrian": 10
+    "ready": 70,
+    "sentri": 15,
+    "pedestrian": 25
   },
   "lane_status": {
     "bota": {
@@ -47,16 +47,16 @@
       "pedestrian": "2026-12-19T19:00:00Z"
     },
     "pdn": {
-      "general": "2026-12-19T19:00:00Z",
-      "ready": "2026-12-19T19:00:00Z",
-      "sentri": "2026-12-19T19:00:00Z",
-      "pedestrian": "2026-12-19T19:00:00Z"
+      "general": "2026-12-19T20:00:00Z",
+      "ready": "2026-12-19T20:00:00Z",
+      "sentri": "2026-12-19T20:00:00Z",
+      "pedestrian": "2026-12-19T20:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2026-12-19T19:00:00Z",
-      "sentri": "2026-12-19T19:00:00Z",
-      "pedestrian": "2026-12-19T19:00:00Z"
+      "ready": "2026-12-19T20:00:00Z",
+      "sentri": "2026-12-19T20:00:00Z",
+      "pedestrian": "2026-12-19T20:00:00Z"
     }
   },
   "raw_reported_times": {
@@ -67,19 +67,19 @@
       "pedestrian": "At Noon MST"
     },
     "pdn": {
-      "general": "At Noon MST",
-      "ready": "At Noon MST",
-      "sentri": "At Noon MST",
-      "pedestrian": "At Noon MST"
+      "general": "At 1:00 pm MST",
+      "ready": "At 1:00 pm MST",
+      "sentri": "At 1:00 pm MST",
+      "pedestrian": "At 1:00 pm MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At Noon MST",
-      "sentri": "At Noon MST",
-      "pedestrian": "At Noon MST"
+      "ready": "At 1:00 pm MST",
+      "sentri": "At 1:00 pm MST",
+      "pedestrian": "At 1:00 pm MST"
     }
   },
-  "history_records": 865,
+  "history_records": 872,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
