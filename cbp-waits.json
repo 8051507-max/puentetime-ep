@@ -1,17 +1,17 @@
 {
-  "updated_utc": "2026-12-19 18:08 UTC",
-  "retrieved_utc": "2026-12-19T18:08:53Z",
+  "updated_utc": "2026-12-19 18:38 UTC",
+  "retrieved_utc": "2026-12-19T18:38:57Z",
   "bota": {
     "general": 80,
     "ready": 70,
     "sentri": null,
-    "pedestrian": 10
+    "pedestrian": 25
   },
   "pdn": {
     "general": 75,
-    "ready": 75,
-    "sentri": 0,
-    "pedestrian": 25
+    "ready": 72,
+    "sentri": 1,
+    "pedestrian": 12
   },
   "ysz": {
     "general": null,
@@ -41,16 +41,16 @@
   },
   "reported_times": {
     "bota": {
-      "general": "2026-12-19T17:00:00Z",
-      "ready": "2026-12-19T17:00:00Z",
+      "general": "2026-12-19T18:00:00Z",
+      "ready": "2026-12-19T18:00:00Z",
       "sentri": null,
-      "pedestrian": "2026-12-19T17:00:00Z"
+      "pedestrian": "2026-12-19T18:00:00Z"
     },
     "pdn": {
-      "general": "2026-12-19T17:00:00Z",
-      "ready": "2026-12-19T17:00:00Z",
-      "sentri": "2026-12-19T17:00:00Z",
-      "pedestrian": "2026-12-19T17:00:00Z"
+      "general": "2026-12-19T18:00:00Z",
+      "ready": "2026-12-19T18:00:00Z",
+      "sentri": "2026-12-19T18:00:00Z",
+      "pedestrian": "2026-12-19T18:00:00Z"
     },
     "ysz": {
       "general": null,
@@ -61,16 +61,16 @@
   },
   "raw_reported_times": {
     "bota": {
-      "general": "At 10:00 am MST",
-      "ready": "At 10:00 am MST",
+      "general": "At 11:00 am MST",
+      "ready": "At 11:00 am MST",
       "sentri": "",
-      "pedestrian": "At 10:00 am MST"
+      "pedestrian": "At 11:00 am MST"
     },
     "pdn": {
-      "general": "At 10:00 am MST",
-      "ready": "At 10:00 am MST",
-      "sentri": "At 10:00 am MST",
-      "pedestrian": "At 10:00 am MST"
+      "general": "At 11:00 am MST",
+      "ready": "At 11:00 am MST",
+      "sentri": "At 11:00 am MST",
+      "pedestrian": "At 11:00 am MST"
     },
     "ysz": {
       "general": "",
@@ -79,7 +79,7 @@
       "pedestrian": "At 11:00 am MST"
     }
   },
-  "history_records": 848,
+  "history_records": 855,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
