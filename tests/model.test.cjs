@@ -1,0 +1,27 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const M = require('../model.js');
+const now = Date.parse('2026-12-14T13:00:00Z');
+const min = 60000;
+const baseline = (records) => M.indexBaselines({retrievedAt:'2026-12-13T00:00:00Z',weekdayConvention:'Monday=0, Sunday=6',records});
+const row = (overrides={}) => ({bridge:'BOTA',lane:'general',month:12,weekday:0,hour:7,minutes:40,...overrides});
+const observation = (timestamp, overrides={}) => ({bridge:'bota',lane:'general',timestamp,retrieved_utc:new Date(Date.parse(timestamp)+10*min).toISOString(),waitMinutes:50,parser_version:3,timestamp_source:'cbp_reported',...overrides});
+const forecast = (minutes,live,index=null,history=[]) => M.forecast(history,'bota','general',now+minutes*min,now,live,index);
+
+test('Live forecast uses reported wait',()=>assert.equal(forecast(60,60).value,60));
+test('Zero-minute live wait is valid',()=>assert.equal(forecast(30,0).value,0));
+test('Invalid waits are rejected',()=>{for(const v of [-1,1441,NaN,Infinity,null,'60']) assert.equal(forecast(30,v).value,null);});
+test('Past target is rejected',()=>assert.equal(forecast(-1,60).value,null));
+test('Live-only forecast expires beyond 120 minutes',()=>assert.equal(forecast(121,60).value,null));
+test('Missing data produces no estimate',()=>assert.equal(forecast(60,null).source,'none'));
+test('Historical lookup matches bridge, lane, month, weekday and hour',()=>{const i=baseline([row(),row({bridge:'PDN',minutes:90}),row({lane:'ready',minutes:80}),row({weekday:1,minutes:70}),row({month:11,minutes:100}),row({hour:8,minutes:110})]);assert.equal(forecast(60,null,i).value,40);assert.equal(forecast(60,null,i).source,'official');});
+test('Hybrid forecast uses equal weights at 60 minutes',()=>{const p=forecast(60,60,baseline([row()]));assert.equal(p.value,50);assert.equal(p.source,'hybrid');});
+test('Hybrid reaches historical value at 120 minutes',()=>assert.equal(forecast(120,60,baseline([row({hour:8})])).value,40));
+test('Unverified historical zero is excluded',()=>assert.equal(forecast(60,null,baseline([row({minutes:0})])).value,null));
+test('Conflicting historical averages are rejected',()=>assert.throws(()=>baseline([row(),row({minutes:55})]),/Conflicting/));
+test('Future-retrieved baseline is not used',()=>{const i=M.indexBaselines({retrievedAt:'2026-12-15T00:00:00Z',weekdayConvention:'Monday=0, Sunday=6',records:[row()]});assert.equal(forecast(60,null,i).value,null);});
+test('Fresh verified observation is eligible',()=>assert.equal(M.eligible(observation('2026-12-14T12:00:00Z'),now),true));
+test('Excluded, future, stale and legacy observations are ineligible',()=>{const t='2026-12-14T12:00:00Z';for(const changes of [{training_excluded:true},{parser_version:2},{retrieved_utc:'2026-12-14T14:00:00Z'},{retrieved_utc:'2026-12-14T11:00:00Z'},{timestamp:'2026-12-14T10:00:00Z'},{timestamp_source:'retrieval'},{waitMinutes:-1}])assert.equal(M.eligible(observation(t,changes),now),false);});
+test('El Paso winter and summer local hours are correct',()=>{assert.equal(M.parts('2026-12-14T13:00:00Z').hour,'06');assert.equal(M.parts('2026-07-13T13:00:00Z').hour,'07');});
+test('Comparable-day fallback requires three distinct days',()=>{const h=['2026-11-23','2026-11-30','2026-12-07'].map((d,i)=>observation(d+'T14:00:00Z',{waitMinutes:[30,50,70][i]}));assert.equal(forecast(60,null,null,h.slice(0,2)).value,null);const p=forecast(60,null,null,h);assert.equal(p.value,50);assert.equal(p.source,'history');assert.equal(p.n,3);});
