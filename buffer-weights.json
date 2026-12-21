@@ -1,0 +1,638 @@
+{
+  "version": "smart-buffer-0.1-experimental",
+  "predictionVersion": "4.0",
+  "snapshot": "93d92c0",
+  "calibrationCutoff": "2026-12-19T10:08:55.158Z",
+  "minimumCalibration": 60,
+  "minimumValidation": 30,
+  "calibrationRows": 1357,
+  "validationRows": 688,
+  "purgedRows": 246,
+  "modes": {
+    "sleep": 0.7,
+    "balanced": 0.85,
+    "punctuality": 0.95
+  },
+  "groups": {
+    "30": {
+      "general": {
+        "calibrationN": 70,
+        "validationN": 45,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 6,
+          "balanced": 10,
+          "punctuality": 19
+        },
+        "validation": {
+          "sleep": {
+            "n": 45,
+            "coverage": 0.5555555555555556,
+            "meanExcess": 5.488888888888889,
+            "meanShortfall": 3.2444444444444445
+          },
+          "balanced": {
+            "n": 45,
+            "coverage": 0.7777777777777778,
+            "meanExcess": 7.977777777777778,
+            "meanShortfall": 1.7333333333333334
+          },
+          "punctuality": {
+            "n": 45,
+            "coverage": 0.8888888888888888,
+            "meanExcess": 15.577777777777778,
+            "meanShortfall": 0.3333333333333333
+          }
+        },
+        "fixed15": {
+          "n": 45,
+          "coverage": 0.8666666666666667,
+          "meanExcess": 12.066666666666666,
+          "meanShortfall": 0.8222222222222222
+        },
+        "fixed30": {
+          "n": 45,
+          "coverage": 1,
+          "meanExcess": 26.244444444444444,
+          "meanShortfall": 0
+        }
+      },
+      "ready": {
+        "calibrationN": 117,
+        "validationN": 68,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 8,
+          "balanced": 13,
+          "punctuality": 23
+        },
+        "validation": {
+          "sleep": {
+            "n": 68,
+            "coverage": 0.6029411764705882,
+            "meanExcess": 6.323529411764706,
+            "meanShortfall": 3.176470588235294
+          },
+          "balanced": {
+            "n": 68,
+            "coverage": 0.7794117647058824,
+            "meanExcess": 9.852941176470589,
+            "meanShortfall": 1.7058823529411764
+          },
+          "punctuality": {
+            "n": 68,
+            "coverage": 0.9558823529411765,
+            "meanExcess": 18.602941176470587,
+            "meanShortfall": 0.45588235294117646
+          }
+        },
+        "fixed15": {
+          "n": 68,
+          "coverage": 0.8235294117647058,
+          "meanExcess": 11.455882352941176,
+          "meanShortfall": 1.3088235294117647
+        },
+        "fixed30": {
+          "n": 68,
+          "coverage": 0.9852941176470589,
+          "meanExcess": 25.455882352941178,
+          "meanShortfall": 0.3088235294117647
+        }
+      },
+      "sentri": {
+        "calibrationN": 82,
+        "validationN": 47,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 0,
+          "balanced": 4,
+          "punctuality": 9
+        },
+        "validation": {
+          "sleep": {
+            "n": 47,
+            "coverage": 0.7659574468085106,
+            "meanExcess": 1.574468085106383,
+            "meanShortfall": 1.702127659574468
+          },
+          "balanced": {
+            "n": 47,
+            "coverage": 0.9361702127659575,
+            "meanExcess": 4.957446808510638,
+            "meanShortfall": 1.0851063829787233
+          },
+          "punctuality": {
+            "n": 47,
+            "coverage": 0.9787234042553191,
+            "meanExcess": 9.74468085106383,
+            "meanShortfall": 0.8723404255319149
+          }
+        },
+        "fixed15": {
+          "n": 47,
+          "coverage": 0.9787234042553191,
+          "meanExcess": 15.617021276595745,
+          "meanShortfall": 0.7446808510638298
+        },
+        "fixed30": {
+          "n": 47,
+          "coverage": 0.9787234042553191,
+          "meanExcess": 30.29787234042553,
+          "meanShortfall": 0.425531914893617
+        }
+      },
+      "pedestrian": {
+        "calibrationN": 120,
+        "validationN": 67,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 1,
+          "balanced": 4,
+          "punctuality": 10
+        },
+        "validation": {
+          "sleep": {
+            "n": 67,
+            "coverage": 0.5970149253731343,
+            "meanExcess": 2.283582089552239,
+            "meanShortfall": 2.1791044776119404
+          },
+          "balanced": {
+            "n": 67,
+            "coverage": 0.8059701492537313,
+            "meanExcess": 4.2835820895522385,
+            "meanShortfall": 1.1791044776119404
+          },
+          "punctuality": {
+            "n": 67,
+            "coverage": 0.9253731343283582,
+            "meanExcess": 9.432835820895523,
+            "meanShortfall": 0.3283582089552239
+          }
+        },
+        "fixed15": {
+          "n": 67,
+          "coverage": 0.9850746268656716,
+          "meanExcess": 14.119402985074627,
+          "meanShortfall": 0.014925373134328358
+        },
+        "fixed30": {
+          "n": 67,
+          "coverage": 1,
+          "meanExcess": 29.104477611940297,
+          "meanShortfall": 0
+        }
+      }
+    },
+    "60": {
+      "general": {
+        "calibrationN": 69,
+        "validationN": 45,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 11,
+          "balanced": 16,
+          "punctuality": 25
+        },
+        "validation": {
+          "sleep": {
+            "n": 45,
+            "coverage": 0.6888888888888889,
+            "meanExcess": 7.911111111111111,
+            "meanShortfall": 2.2666666666666666
+          },
+          "balanced": {
+            "n": 45,
+            "coverage": 0.8222222222222222,
+            "meanExcess": 11.511111111111111,
+            "meanShortfall": 0.8666666666666667
+          },
+          "punctuality": {
+            "n": 45,
+            "coverage": 0.9777777777777777,
+            "meanExcess": 19.733333333333334,
+            "meanShortfall": 0.08888888888888889
+          }
+        },
+        "fixed15": {
+          "n": 45,
+          "coverage": 0.7333333333333333,
+          "meanExcess": 10.777777777777779,
+          "meanShortfall": 1.1333333333333333
+        },
+        "fixed30": {
+          "n": 45,
+          "coverage": 1,
+          "meanExcess": 24.644444444444446,
+          "meanShortfall": 0
+        }
+      },
+      "ready": {
+        "calibrationN": 116,
+        "validationN": 67,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 13,
+          "balanced": 18,
+          "punctuality": 25
+        },
+        "validation": {
+          "sleep": {
+            "n": 67,
+            "coverage": 0.6865671641791045,
+            "meanExcess": 8.373134328358208,
+            "meanShortfall": 2.4029850746268657
+          },
+          "balanced": {
+            "n": 67,
+            "coverage": 0.8507462686567164,
+            "meanExcess": 12.059701492537313,
+            "meanShortfall": 1.0895522388059702
+          },
+          "punctuality": {
+            "n": 67,
+            "coverage": 0.9402985074626866,
+            "meanExcess": 18.313432835820894,
+            "meanShortfall": 0.34328358208955223
+          }
+        },
+        "fixed15": {
+          "n": 67,
+          "coverage": 0.746268656716418,
+          "meanExcess": 9.776119402985074,
+          "meanShortfall": 1.8059701492537314
+        },
+        "fixed30": {
+          "n": 67,
+          "coverage": 0.9850746268656716,
+          "meanExcess": 23.104477611940297,
+          "meanShortfall": 0.13432835820895522
+        }
+      },
+      "sentri": {
+        "calibrationN": 82,
+        "validationN": 43,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 1,
+          "balanced": 4,
+          "punctuality": 9
+        },
+        "validation": {
+          "sleep": {
+            "n": 43,
+            "coverage": 0.7906976744186046,
+            "meanExcess": 2.441860465116279,
+            "meanShortfall": 1.6046511627906976
+          },
+          "balanced": {
+            "n": 43,
+            "coverage": 0.9534883720930233,
+            "meanExcess": 5,
+            "meanShortfall": 1.1627906976744187
+          },
+          "punctuality": {
+            "n": 43,
+            "coverage": 0.9767441860465116,
+            "meanExcess": 9.790697674418604,
+            "meanShortfall": 0.9534883720930233
+          }
+        },
+        "fixed15": {
+          "n": 43,
+          "coverage": 0.9767441860465116,
+          "meanExcess": 15.651162790697674,
+          "meanShortfall": 0.813953488372093
+        },
+        "fixed30": {
+          "n": 43,
+          "coverage": 0.9767441860465116,
+          "meanExcess": 30.302325581395348,
+          "meanShortfall": 0.46511627906976744
+        }
+      },
+      "pedestrian": {
+        "calibrationN": 119,
+        "validationN": 65,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 1,
+          "balanced": 4,
+          "punctuality": 11
+        },
+        "validation": {
+          "sleep": {
+            "n": 65,
+            "coverage": 0.6,
+            "meanExcess": 2.4923076923076923,
+            "meanShortfall": 2.476923076923077
+          },
+          "balanced": {
+            "n": 65,
+            "coverage": 0.7692307692307693,
+            "meanExcess": 4.430769230769231,
+            "meanShortfall": 1.4153846153846155
+          },
+          "punctuality": {
+            "n": 65,
+            "coverage": 0.9230769230769231,
+            "meanExcess": 10.338461538461539,
+            "meanShortfall": 0.3230769230769231
+          }
+        },
+        "fixed15": {
+          "n": 65,
+          "coverage": 0.9692307692307692,
+          "meanExcess": 14.061538461538461,
+          "meanShortfall": 0.046153846153846156
+        },
+        "fixed30": {
+          "n": 65,
+          "coverage": 1,
+          "meanExcess": 29.015384615384615,
+          "meanShortfall": 0
+        }
+      }
+    },
+    "120": {
+      "general": {
+        "calibrationN": 68,
+        "validationN": 40,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 20,
+          "balanced": 24,
+          "punctuality": 41
+        },
+        "validation": {
+          "sleep": {
+            "n": 40,
+            "coverage": 0.675,
+            "meanExcess": 14,
+            "meanShortfall": 2.75
+          },
+          "balanced": {
+            "n": 40,
+            "coverage": 0.775,
+            "meanExcess": 16.95,
+            "meanShortfall": 1.7
+          },
+          "punctuality": {
+            "n": 40,
+            "coverage": 0.975,
+            "meanExcess": 32.275,
+            "meanShortfall": 0.025
+          }
+        },
+        "fixed15": {
+          "n": 40,
+          "coverage": 0.675,
+          "meanExcess": 10.625,
+          "meanShortfall": 4.375
+        },
+        "fixed30": {
+          "n": 40,
+          "coverage": 0.925,
+          "meanExcess": 21.9,
+          "meanShortfall": 0.65
+        }
+      },
+      "ready": {
+        "calibrationN": 114,
+        "validationN": 62,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 22,
+          "balanced": 28,
+          "punctuality": 37
+        },
+        "validation": {
+          "sleep": {
+            "n": 62,
+            "coverage": 0.7096774193548387,
+            "meanExcess": 12.983870967741936,
+            "meanShortfall": 2.5161290322580645
+          },
+          "balanced": {
+            "n": 62,
+            "coverage": 0.8709677419354839,
+            "meanExcess": 17.548387096774192,
+            "meanShortfall": 1.0806451612903225
+          },
+          "punctuality": {
+            "n": 62,
+            "coverage": 0.967741935483871,
+            "meanExcess": 25.596774193548388,
+            "meanShortfall": 0.12903225806451613
+          }
+        },
+        "fixed15": {
+          "n": 62,
+          "coverage": 0.5483870967741935,
+          "meanExcess": 8.935483870967742,
+          "meanShortfall": 5.467741935483871
+        },
+        "fixed30": {
+          "n": 62,
+          "coverage": 0.8709677419354839,
+          "meanExcess": 19.29032258064516,
+          "meanShortfall": 0.8225806451612904
+        }
+      },
+      "sentri": {
+        "calibrationN": 78,
+        "validationN": 44,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 1,
+          "balanced": 4,
+          "punctuality": 9
+        },
+        "validation": {
+          "sleep": {
+            "n": 44,
+            "coverage": 0.6136363636363636,
+            "meanExcess": 2.5681818181818183,
+            "meanShortfall": 3.3863636363636362
+          },
+          "balanced": {
+            "n": 44,
+            "coverage": 0.8636363636363636,
+            "meanExcess": 4.7272727272727275,
+            "meanShortfall": 2.5454545454545454
+          },
+          "punctuality": {
+            "n": 44,
+            "coverage": 0.9318181818181818,
+            "meanExcess": 9.204545454545455,
+            "meanShortfall": 2.022727272727273
+          }
+        },
+        "fixed15": {
+          "n": 44,
+          "coverage": 0.9545454545454546,
+          "meanExcess": 14.795454545454545,
+          "meanShortfall": 1.6136363636363635
+        },
+        "fixed30": {
+          "n": 44,
+          "coverage": 0.9545454545454546,
+          "meanExcess": 29.113636363636363,
+          "meanShortfall": 0.9318181818181818
+        }
+      },
+      "pedestrian": {
+        "calibrationN": 116,
+        "validationN": 61,
+        "status": "experimental",
+        "buffers": {
+          "sleep": 3,
+          "balanced": 8,
+          "punctuality": 18
+        },
+        "validation": {
+          "sleep": {
+            "n": 61,
+            "coverage": 0.6557377049180327,
+            "meanExcess": 3,
+            "meanShortfall": 2.8524590163934427
+          },
+          "balanced": {
+            "n": 61,
+            "coverage": 0.8032786885245902,
+            "meanExcess": 6.639344262295082,
+            "meanShortfall": 1.4918032786885247
+          },
+          "punctuality": {
+            "n": 61,
+            "coverage": 0.9672131147540983,
+            "meanExcess": 15.262295081967213,
+            "meanShortfall": 0.11475409836065574
+          }
+        },
+        "fixed15": {
+          "n": 61,
+          "coverage": 0.8852459016393442,
+          "meanExcess": 12.491803278688524,
+          "meanShortfall": 0.3442622950819672
+        },
+        "fixed30": {
+          "n": 61,
+          "coverage": 1,
+          "meanExcess": 27.147540983606557,
+          "meanShortfall": 0
+        }
+      }
+    },
+    "1440": {
+      "general": {
+        "calibrationN": 37,
+        "validationN": 5,
+        "status": "insufficient",
+        "buffers": {
+          "sleep": null,
+          "balanced": null,
+          "punctuality": null
+        },
+        "validation": {
+          "sleep": null,
+          "balanced": null,
+          "punctuality": null
+        },
+        "fixed15": {
+          "n": 5,
+          "coverage": 0,
+          "meanExcess": 0,
+          "meanShortfall": 27.2
+        },
+        "fixed30": {
+          "n": 5,
+          "coverage": 0.2,
+          "meanExcess": 0.2,
+          "meanShortfall": 12.4
+        }
+      },
+      "ready": {
+        "calibrationN": 62,
+        "validationN": 10,
+        "status": "insufficient",
+        "buffers": {
+          "sleep": null,
+          "balanced": null,
+          "punctuality": null
+        },
+        "validation": {
+          "sleep": null,
+          "balanced": null,
+          "punctuality": null
+        },
+        "fixed15": {
+          "n": 10,
+          "coverage": 0,
+          "meanExcess": 0,
+          "meanShortfall": 18.8
+        },
+        "fixed30": {
+          "n": 10,
+          "coverage": 0.4,
+          "meanExcess": 2.7,
+          "meanShortfall": 6.5
+        }
+      },
+      "sentri": {
+        "calibrationN": 42,
+        "validationN": 9,
+        "status": "insufficient",
+        "buffers": {
+          "sleep": null,
+          "balanced": null,
+          "punctuality": null
+        },
+        "validation": {
+          "sleep": null,
+          "balanced": null,
+          "punctuality": null
+        },
+        "fixed15": {
+          "n": 9,
+          "coverage": 1,
+          "meanExcess": 14,
+          "meanShortfall": 0
+        },
+        "fixed30": {
+          "n": 9,
+          "coverage": 1,
+          "meanExcess": 29,
+          "meanShortfall": 0
+        }
+      },
+      "pedestrian": {
+        "calibrationN": 65,
+        "validationN": 10,
+        "status": "insufficient",
+        "buffers": {
+          "sleep": null,
+          "balanced": null,
+          "punctuality": null
+        },
+        "validation": {
+          "sleep": null,
+          "balanced": null,
+          "punctuality": null
+        },
+        "fixed15": {
+          "n": 10,
+          "coverage": 1,
+          "meanExcess": 13.7,
+          "meanShortfall": 0
+        },
+        "fixed30": {
+          "n": 10,
+          "coverage": 1,
+          "meanExcess": 28.7,
+          "meanShortfall": 0
+        }
+      }
+    }
+  }
+}

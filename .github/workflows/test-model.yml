@@ -6,17 +6,25 @@ on:
       - 'model.js'
       - 'model-v5.js'
       - 'model-weights.json'
+      - 'smart-buffer.js'
+      - 'buffer-weights.json'
       - 'scripts/train-model.cjs'
+      - 'scripts/train-buffer.cjs'
       - 'tests/**'
       - '.github/workflows/test-model.yml'
+
   pull_request:
     paths:
       - 'model.js'
       - 'model-v5.js'
       - 'model-weights.json'
+      - 'smart-buffer.js'
+      - 'buffer-weights.json'
       - 'scripts/train-model.cjs'
+      - 'scripts/train-buffer.cjs'
       - 'tests/**'
       - '.github/workflows/test-model.yml'
+
   workflow_dispatch:
 
 permissions:
