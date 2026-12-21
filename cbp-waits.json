@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-21 20:23 UTC",
-  "retrieved_utc": "2026-12-21T20:23:55Z",
+  "updated_utc": "2026-12-21 20:39 UTC",
+  "retrieved_utc": "2026-12-21T20:39:09Z",
   "bota": {
     "general": null,
     "ready": null,
@@ -8,10 +8,10 @@
     "pedestrian": null
   },
   "pdn": {
-    "general": 100,
-    "ready": 100,
-    "sentri": 1,
-    "pedestrian": 25
+    "general": 105,
+    "ready": 105,
+    "sentri": 0,
+    "pedestrian": 15
   },
   "ysz": {
     "general": null,
@@ -47,10 +47,10 @@
       "pedestrian": null
     },
     "pdn": {
-      "general": "2026-12-21T18:00:00Z",
-      "ready": "2026-12-21T18:00:00Z",
-      "sentri": "2026-12-21T18:00:00Z",
-      "pedestrian": "2026-12-21T18:00:00Z"
+      "general": "2026-12-21T19:00:00Z",
+      "ready": "2026-12-21T19:00:00Z",
+      "sentri": "2026-12-21T19:00:00Z",
+      "pedestrian": "2026-12-21T19:00:00Z"
     },
     "ysz": {
       "general": null,
@@ -67,10 +67,10 @@
       "pedestrian": ""
     },
     "pdn": {
-      "general": "At 11:00 am MST",
-      "ready": "At 11:00 am MST",
-      "sentri": "At 11:00 am MST",
-      "pedestrian": "At 11:00 am MST"
+      "general": "At Noon MST",
+      "ready": "At Noon MST",
+      "sentri": "At Noon MST",
+      "pedestrian": "At Noon MST"
     },
     "ysz": {
       "general": "",
