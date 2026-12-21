@@ -103,6 +103,18 @@ function validateRecords(records, now) {
   return records;
 }
 
+function validateEngineConsistency(records, engineCommit) {
+  if (typeof engineCommit !== 'string' || !engineCommit.trim())
+    throw Error('Missing experimental engine commit');
+
+  for (const record of records) {
+    if (record.engineCommit !== engineCommit)
+      throw Error('Experimental engine commit mismatch');
+  }
+
+  return records;
+}
+
 function run({
   feed,
   history,
@@ -309,6 +321,13 @@ function main() {
     if (researchGit(directory, 'status', '--porcelain'))
       throw Error('Research workspace is not clean');
 
+    researchGit(
+      directory,
+      'fetch',
+      'origin',
+      'refs/heads/research/shadow-data:refs/remotes/origin/research/shadow-data'
+    );
+
     const local = researchGit(directory, 'rev-parse', 'HEAD');
     const remote = researchGit(
       directory, 'rev-parse', 'origin/research/shadow-data'
@@ -324,9 +343,39 @@ function main() {
       '8c4724b0db4d9f5ecf350c9994c3562ecfbe5588'
     );
 
+    validateEngineConsistency(existing, engineCommit);
+
     execute(existing);
 
-    console.log('COLLECTION COMPLETE: Research dataset saved.');
+    researchGit(
+      directory, 'add', '--', 'shadow-research.json'
+    );
+
+    const changes = researchGit(
+      directory, 'diff', '--cached', '--name-only'
+    );
+
+    if (changes && changes !== 'shadow-research.json')
+      throw Error('Unexpected staged research files');
+
+    if (changes) {
+      researchGit(
+        directory,
+        '-c', 'user.name=PuenteTime Research Bot',
+        '-c', 'user.email=research@puentetime.invalid',
+        'commit',
+        '-m', 'Shadow Clone: Update prospective research'
+      );
+
+      researchGit(
+        directory,
+        'push',
+        'origin',
+        'HEAD:refs/heads/research/shadow-data'
+      );
+    }
+
+    console.log('COLLECTION COMPLETE: Research dataset published.');
   });
 }
 
@@ -335,7 +384,8 @@ module.exports = {
   validateRecords,
   saveAtomic,
   withLock,
-  loadDataset
+  loadDataset,
+  validateEngineConsistency
 };
 
 if (require.main === module) {

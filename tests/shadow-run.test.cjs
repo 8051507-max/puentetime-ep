@@ -457,3 +457,48 @@ test('Collector rejects malformed stored predictions', t => {
     /Invalid research record/
   );
 });
+
+test('Engine consistency exports validator', () => {
+  assert.equal(
+    typeof R.validateEngineConsistency,
+    'function'
+  );
+});
+
+test('Engine consistency accepts empty research dataset', () => {
+  assert.deepEqual(
+    R.validateEngineConsistency([], 'engine-a'),
+    []
+  );
+});
+
+test('Engine consistency accepts matching commits', () => {
+  const records = [
+    { engineCommit: 'engine-a' },
+    { engineCommit: 'engine-a' }
+  ];
+
+  assert.deepEqual(
+    R.validateEngineConsistency(records, 'engine-a'),
+    records
+  );
+});
+
+test('Engine consistency rejects mixed commits', () => {
+  const records = [
+    { engineCommit: 'engine-a' },
+    { engineCommit: 'engine-b' }
+  ];
+
+  assert.throws(() =>
+    R.validateEngineConsistency(records, 'engine-a'),
+    /Experimental engine commit mismatch/
+  );
+});
+
+test('Engine consistency rejects missing commit', () => {
+  assert.throws(() =>
+    R.validateEngineConsistency([], null),
+    /Missing experimental engine commit/
+  );
+});
