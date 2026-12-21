@@ -1,0 +1,69 @@
+name: Shadow Clone Research
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shadow-clone-research
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout pinned experimental engine
+        uses: actions/checkout@v5
+        with:
+          ref: e4ab2295ec894fec5e4e3b661471125cf723e79b
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Verify experimental engine
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          EXPECTED=e4ab2295ec894fec5e4e3b661471125cf723e79b
+          ACTUAL=$(git rev-parse HEAD)
+
+          echo "Expected engine: $EXPECTED"
+          echo "Actual engine: $ACTUAL"
+
+          test "$ACTUAL" = "$EXPECTED"
+          test -z "$(git status --porcelain)"
+
+      - name: Retrieve current production data
+        run: |
+          git fetch --no-tags origin \
+            refs/heads/main:refs/remotes/origin/main
+
+          echo "Production commit:"
+          git rev-parse origin/main
+
+      - name: Verify automated tests
+        run: node --test tests/*.test.cjs
+
+      - name: Execute read-only Shadow Clone
+        run: node scripts/shadow-run.cjs --dry-run
+
+      - name: Verify workspace remains unchanged
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -z "$(git status --porcelain)"
+          test ! -e ../puentetime-shadow-data/shadow-research.json
+
+          echo "READ-ONLY VERIFICATION PASSED"
+          echo "No research dataset was written."
+          echo "No repository changes were published."
