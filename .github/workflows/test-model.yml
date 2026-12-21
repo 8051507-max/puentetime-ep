@@ -4,11 +4,17 @@ on:
   push:
     paths:
       - 'model.js'
+      - 'model-v5.js'
+      - 'model-weights.json'
+      - 'scripts/train-model.cjs'
       - 'tests/**'
       - '.github/workflows/test-model.yml'
   pull_request:
     paths:
       - 'model.js'
+      - 'model-v5.js'
+      - 'model-weights.json'
+      - 'scripts/train-model.cjs'
       - 'tests/**'
       - '.github/workflows/test-model.yml'
   workflow_dispatch:
@@ -17,7 +23,7 @@ permissions:
   contents: read
 
 jobs:
-  test-model:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -30,5 +36,5 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Run automated model tests
-        run: node --test tests/model.test.cjs
+      - name: Run automated tests
+        run: node --test tests/*.test.cjs
