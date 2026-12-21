@@ -338,3 +338,122 @@ test('Integration excludes stale feed without losing records', () => {
   assert.equal(second.collection.skipped.invalidFeed, 1);
   assert.equal(second.records.length, 4);
 });
+
+test('Collector exports safety functions', () => {
+  assert.equal(typeof R.withLock, 'function');
+  assert.equal(typeof R.loadDataset, 'function');
+});
+
+test('Collector acquires and releases exclusive lock', t => {
+  const dir = path.dirname(temporaryFile(t));
+  const lock = path.resolve(dir) + '.shadow.lock';
+
+  const result = R.withLock(dir, () => {
+    assert.equal(fs.existsSync(lock), true);
+    return 42;
+  });
+
+  assert.equal(result, 42);
+  assert.equal(fs.existsSync(lock), false);
+});
+
+test('Collector rejects simultaneous lock acquisition', t => {
+  const dir = path.dirname(temporaryFile(t));
+
+  R.withLock(dir, () => {
+    assert.throws(
+      () => R.withLock(dir, () => {}),
+      /already locked/
+    );
+  });
+});
+
+test('Collector releases lock after execution failure', t => {
+  const dir = path.dirname(temporaryFile(t));
+  const lock = path.resolve(dir) + '.shadow.lock';
+
+  assert.throws(() => {
+    R.withLock(dir, () => {
+      throw Error('Simulated failure');
+    });
+  }, /Simulated failure/);
+
+  assert.equal(fs.existsSync(lock), false);
+
+  assert.doesNotThrow(() =>
+    R.withLock(dir, () => {})
+  );
+});
+
+test('Collector permits authorized initialization', t => {
+  const file = temporaryFile(t);
+
+  assert.deepEqual(
+    R.loadDataset(file, NOW, true),
+    []
+  );
+});
+
+test('Collector rejects unauthorized initialization', t => {
+  const file = temporaryFile(t);
+
+  assert.throws(() =>
+    R.loadDataset(file, NOW, false)
+  );
+});
+
+test('Collector rejects corrupted JSON without overwriting', t => {
+  const file = temporaryFile(t);
+  const corrupted = '{"records":';
+
+  fs.writeFileSync(file, corrupted);
+
+  assert.throws(() =>
+    R.loadDataset(file, NOW, true)
+  );
+
+  assert.equal(
+    fs.readFileSync(file, 'utf8'),
+    corrupted
+  );
+});
+
+test('Collector rejects incorrect dataset version', t => {
+  const file = temporaryFile(t);
+
+  R.saveAtomic(file, {
+    version: 'incorrect-version',
+    records: []
+  });
+
+  assert.throws(() =>
+    R.loadDataset(file, NOW, false),
+    /Invalid research dataset version/
+  );
+});
+
+test('Collector reloads valid research dataset', t => {
+  const file = temporaryFile(t);
+  const result = R.run(fixture());
+
+  R.saveAtomic(file, result);
+
+  assert.deepEqual(
+    R.loadDataset(file, NOW, false),
+    result.records
+  );
+});
+
+test('Collector rejects malformed stored predictions', t => {
+  const file = temporaryFile(t);
+
+  R.saveAtomic(file, {
+    version: 'shadow-run-0.1',
+    records: [{ key: 'invalid' }]
+  });
+
+  assert.throws(() =>
+    R.loadDataset(file, NOW, false),
+    /Invalid research record/
+  );
+});

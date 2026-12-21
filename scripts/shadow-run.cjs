@@ -187,13 +187,62 @@ function saveAtomic(file, data) {
   }
 }
 
+function researchGit(directory, ...args) {
+  return execFileSync('git', args, {
+    cwd: directory,
+    encoding: 'utf8'
+  }).trim();
+}
+
+function withLock(directory, callback) {
+  const lock = path.resolve(directory) + '.shadow.lock';
+
+  try {
+    fs.mkdirSync(lock);
+  } catch (error) {
+    if (error.code === 'EEXIST')
+      throw Error('Research collector already locked');
+
+    throw error;
+  }
+
+  try {
+    return callback();
+  } finally {
+    fs.rmdirSync(lock);
+  }
+}
+
+function loadDataset(file, now, allowInitialize) {
+  let data;
+
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    if (error.code === 'ENOENT' && allowInitialize)
+      return [];
+
+    throw Error('Cannot load research dataset: ' +
+      error.message);
+  }
+
+  if (!data || data.version !== 'shadow-run-0.1')
+    throw Error('Invalid research dataset version');
+
+  return validateRecords(data.records, now);
+}
+
 function main() {
   const args = process.argv.slice(2);
 
-  const dryRun = args.includes('--dry-run');
+  if (
+    args.length !== 1 ||
+    !['--dry-run', '--collect'].includes(args[0])
+  ) {
+    throw Error('Use --dry-run or --collect');
+  }
 
-  if (!dryRun || args.length !== 1)
-    throw Error('Only --dry-run is enabled for now');
+  const dryRun = args[0] === '--dry-run';
 
   const productionCommit = git(
     'rev-parse', 'origin/main'
@@ -201,63 +250,92 @@ function main() {
 
   const engineCommit = git('rev-parse', 'HEAD');
 
-  const differences = git(
-    'diff', 'HEAD', productionCommit,
-    '--', 'model.js'
-  );
-
-  if (differences)
+  if (git('diff', 'HEAD', productionCommit,
+    '--', 'model.js')) {
     throw Error('Production model compatibility changed');
+  }
 
-  const feed = readGit(
-    productionCommit, 'cbp-waits.json'
+  if (!dryRun && git('status', '--porcelain')) {
+    throw Error('Commit development changes before collection');
+  }
+
+  const directory = path.resolve(
+    ROOT, '../puentetime-shadow-data'
   );
 
-  const history = readGit(
-    productionCommit, 'cbp-history.json'
-  );
+  const file = path.join(directory, 'shadow-research.json');
 
-  const baselines = readGit(
-    productionCommit, 'cbp-baselines.json'
-  );
+  function execute(existing) {
+    const result = run({
+      feed: readGit(productionCommit, 'cbp-waits.json'),
+      history: readGit(productionCommit, 'cbp-history.json'),
+      baselines: readGit(productionCommit, 'cbp-baselines.json'),
+      weights: readGit(engineCommit, 'model-weights.json'),
+      existing,
+      productionCommit,
+      engineCommit
+    });
 
-  const weights = readGit(
-    engineCommit, 'model-weights.json'
-  );
+    if (!dryRun)
+      saveAtomic(file, result);
 
-  const result = run({
-    feed,
-    history,
-    baselines,
-    weights,
-    existing: [],
-    productionCommit,
-    engineCommit
+    console.log(JSON.stringify({
+      dryRun,
+      productionCommit,
+      engineCommit,
+      collection: result.collection,
+      evaluation: result.evaluation,
+      overall: {
+        total: result.metrics.overall.total,
+        matched: result.metrics.overall.matched,
+        pending: result.metrics.overall.pending,
+        paired: result.metrics.overall.paired
+      }
+    }, null, 2));
+  }
+
+  if (dryRun) {
+    execute([]);
+    console.log('DRY RUN COMPLETE: No research files written.');
+    return;
+  }
+
+  if (researchGit(directory, 'branch', '--show-current')
+      !== 'research/shadow-data') {
+    throw Error('Incorrect research branch');
+  }
+
+  withLock(directory, () => {
+    if (researchGit(directory, 'status', '--porcelain'))
+      throw Error('Research workspace is not clean');
+
+    const local = researchGit(directory, 'rev-parse', 'HEAD');
+    const remote = researchGit(
+      directory, 'rev-parse', 'origin/research/shadow-data'
+    );
+
+    if (local !== remote)
+      throw Error('Research workspace is not synchronized');
+
+    const now = Date.now();
+
+    const existing = loadDataset(
+      file, now, local ===
+      '8c4724b0db4d9f5ecf350c9994c3562ecfbe5588'
+    );
+
+    execute(existing);
+
+    console.log('COLLECTION COMPLETE: Research dataset saved.');
   });
-
-  console.log(JSON.stringify({
-    dryRun: true,
-    productionCommit,
-    engineCommit,
-    collection: result.collection,
-    evaluation: result.evaluation,
-    overall: {
-      total: result.metrics.overall.total,
-      matched: result.metrics.overall.matched,
-      pending: result.metrics.overall.pending,
-      paired: result.metrics.overall.paired
-    }
-  }, null, 2));
-
-  console.log(
-    'DRY RUN COMPLETE: No research files written.'
-  );
 }
 
 module.exports = {
   run,
   validateRecords,
-  saveAtomic
+  saveAtomic,
+  withLock,
+  loadDataset
 };
 
 if (require.main === module) {
