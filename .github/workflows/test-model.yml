@@ -8,8 +8,7 @@ on:
       - 'model-weights.json'
       - 'smart-buffer.js'
       - 'buffer-weights.json'
-      - 'scripts/train-model.cjs'
-      - 'scripts/train-buffer.cjs'
+      - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/test-model.yml'
 
@@ -20,8 +19,7 @@ on:
       - 'model-weights.json'
       - 'smart-buffer.js'
       - 'buffer-weights.json'
-      - 'scripts/train-model.cjs'
-      - 'scripts/train-buffer.cjs'
+      - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/test-model.yml'
 
@@ -39,7 +37,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: '24'
