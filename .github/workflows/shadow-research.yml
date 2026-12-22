@@ -2,6 +2,23 @@ name: Shadow Clone Research
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Research execution mode
+        required: true
+        default: dry-run
+        type: choice
+        options:
+          - dry-run
+          - collect
+
+  workflow_run:
+    workflows:
+      - Update CBP Border Wait Times
+    types:
+      - completed
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -10,8 +27,15 @@ concurrency:
   group: shadow-clone-research
   cancel-in-progress: false
 
+env:
+  ENGINE_COMMIT: e4ab2295ec894fec5e4e3b661471125cf723e79b
+
 jobs:
   dry-run:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.mode == 'dry-run'
+
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -19,9 +43,10 @@ jobs:
       - name: Checkout pinned experimental engine
         uses: actions/checkout@v5
         with:
-          ref: e4ab2295ec894fec5e4e3b661471125cf723e79b
+          ref: ${{ env.ENGINE_COMMIT }}
           fetch-depth: 1
           persist-credentials: false
+          path: engine
 
       - name: Configure Node.js
         uses: actions/setup-node@v5
@@ -29,20 +54,14 @@ jobs:
           node-version: '24'
 
       - name: Verify experimental engine
-        shell: bash
+        working-directory: engine
         run: |
           set -euo pipefail
-
-          EXPECTED=e4ab2295ec894fec5e4e3b661471125cf723e79b
-          ACTUAL=$(git rev-parse HEAD)
-
-          echo "Expected engine: $EXPECTED"
-          echo "Actual engine: $ACTUAL"
-
-          test "$ACTUAL" = "$EXPECTED"
+          test "$(git rev-parse HEAD)" = "$ENGINE_COMMIT"
           test -z "$(git status --porcelain)"
 
       - name: Retrieve current production data
+        working-directory: engine
         run: |
           git fetch --no-tags origin \
             refs/heads/main:refs/remotes/origin/main
@@ -51,19 +70,136 @@ jobs:
           git rev-parse origin/main
 
       - name: Verify automated tests
+        working-directory: engine
         run: node --test tests/*.test.cjs
 
       - name: Execute read-only Shadow Clone
+        working-directory: engine
         run: node scripts/shadow-run.cjs --dry-run
 
-      - name: Verify workspace remains unchanged
-        shell: bash
+      - name: Verify read-only execution
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain)"
+          test ! -e ../puentetime-shadow-data/shadow-research.json
+          echo "READ-ONLY VERIFICATION PASSED"
+
+  collect:
+    if: >-
+      (
+        github.event_name == 'workflow_dispatch' &&
+        github.ref == 'refs/heads/main' &&
+        inputs.mode == 'collect'
+      ) ||
+      (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository
+      )
+
+    permissions:
+      contents: write
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout pinned experimental engine
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ env.ENGINE_COMMIT }}
+          fetch-depth: 1
+          persist-credentials: false
+          path: engine
+
+      - name: Checkout official research branch
+        uses: actions/checkout@v5
+        with:
+          ref: research/shadow-data
+          fetch-depth: 1
+          persist-credentials: true
+          path: puentetime-shadow-data
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Verify experimental engine
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ENGINE_COMMIT"
+          test -z "$(git status --porcelain)"
+
+      - name: Retrieve current production data
+        working-directory: engine
+        run: |
+          git fetch --no-tags origin \
+            refs/heads/main:refs/remotes/origin/main
+
+          echo "Production commit:"
+          git rev-parse origin/main
+
+          git diff --exit-code HEAD origin/main -- model.js
+
+      - name: Verify research workspace
+        working-directory: puentetime-shadow-data
         run: |
           set -euo pipefail
 
-          test -z "$(git status --porcelain)"
-          test ! -e ../puentetime-shadow-data/shadow-research.json
+          EXPECTED_URL="https://github.com/${GITHUB_REPOSITORY}"
 
-          echo "READ-ONLY VERIFICATION PASSED"
-          echo "No research dataset was written."
-          echo "No repository changes were published."
+          test "$(git branch --show-current)" = "research/shadow-data"
+          test "$(git remote get-url origin)" = "$EXPECTED_URL"
+          test "$(git remote get-url --push origin)" = "$EXPECTED_URL"
+          test -z "$(git status --porcelain)"
+          test -s shadow-research.json
+
+          echo "Research starting commit:"
+          git rev-parse HEAD
+
+      - name: Verify automated tests
+        working-directory: engine
+        run: node --test tests/*.test.cjs
+
+      - name: Execute official research collection
+        working-directory: engine
+        run: node scripts/shadow-run.cjs --collect
+
+      - name: Verify research publication
+        working-directory: puentetime-shadow-data
+        run: |
+          set -euo pipefail
+
+          LOCAL=$(git rev-parse HEAD)
+          REMOTE=$(git ls-remote origin \
+            refs/heads/research/shadow-data | cut -f1)
+
+          test "$LOCAL" = "$REMOTE"
+          test -z "$(git status --porcelain)"
+
+          echo "Published research commit: $REMOTE"
+
+          node -e '
+          const fs = require("fs");
+          const assert = require("node:assert/strict");
+          const d = JSON.parse(fs.readFileSync("shadow-research.json","utf8"));
+          assert.ok(d.records.length > 0);
+          assert.equal(d.records.length,new Set(d.records.map(r=>r.key)).size);
+          assert.ok(d.records.every(r=>r.engineCommit===process.env.ENGINE_COMMIT));
+          console.log("Official records:",d.records.length);
+          console.log("New records:",d.collection.generated);
+          console.log("Pending:",d.evaluation.pending);
+          console.log("Dataset integrity: PASS");
+          '
+
+      - name: Verify experimental workspace unchanged
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "$ENGINE_COMMIT"
+          echo "AUTONOMOUS COLLECTION VERIFIED"
