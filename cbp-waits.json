@@ -1,8 +1,8 @@
 {
-  "updated_utc": "2026-12-22 05:38 UTC",
-  "retrieved_utc": "2026-12-22T05:38:55Z",
+  "updated_utc": "2026-12-22 05:53 UTC",
+  "retrieved_utc": "2026-12-22T05:53:55Z",
   "bota": {
-    "general": 30,
+    "general": 5,
     "ready": null,
     "sentri": null,
     "pedestrian": 2
