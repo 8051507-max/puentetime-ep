@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T07:23:57.055Z",
+  "updated": "2026-12-23T07:39:00.686Z",
   "metrics": [
     {
       "version": "3.x",
@@ -37,12 +37,12 @@
     {
       "version": "4.0",
       "horizon": 30,
-      "n": 1139,
-      "mae": 6.52,
+      "n": 1148,
+      "mae": 6.51,
       "baseline_mae": 5.93,
-      "paired_n": 1134,
-      "historical_mae": 12.51,
-      "paired_mae": 6.53,
+      "paired_n": 1140,
+      "historical_mae": 12.53,
+      "paired_mae": 6.52,
       "paired_baseline_mae": 5.94
     },
     {
