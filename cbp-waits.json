@@ -1,11 +1,11 @@
 {
-  "updated_utc": "2026-12-24 19:38 UTC",
-  "retrieved_utc": "2026-12-24T19:38:55Z",
+  "updated_utc": "2026-12-24 19:54 UTC",
+  "retrieved_utc": "2026-12-24T19:54:04Z",
   "bota": {
-    "general": 30,
-    "ready": 30,
+    "general": null,
+    "ready": null,
     "sentri": null,
-    "pedestrian": 0
+    "pedestrian": null
   },
   "pdn": {
     "general": 30,
@@ -21,10 +21,10 @@
   },
   "lane_status": {
     "bota": {
-      "general": "reported",
-      "ready": "reported",
+      "general": "closed",
+      "ready": "closed",
       "sentri": "unavailable",
-      "pedestrian": "reported"
+      "pedestrian": "closed"
     },
     "pdn": {
       "general": "reported",
@@ -41,10 +41,10 @@
   },
   "reported_times": {
     "bota": {
-      "general": "2026-12-24T19:00:00Z",
-      "ready": "2026-12-24T19:00:00Z",
+      "general": null,
+      "ready": null,
       "sentri": null,
-      "pedestrian": "2026-12-24T19:00:00Z"
+      "pedestrian": null
     },
     "pdn": {
       "general": "2026-12-24T19:00:00Z",
@@ -61,10 +61,10 @@
   },
   "raw_reported_times": {
     "bota": {
-      "general": "At Noon MST",
-      "ready": "At Noon MST",
+      "general": "",
+      "ready": "",
       "sentri": "",
-      "pedestrian": "At Noon MST"
+      "pedestrian": ""
     },
     "pdn": {
       "general": "At Noon MST",
