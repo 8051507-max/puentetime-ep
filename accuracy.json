@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T06:08:54.430Z",
+  "updated": "2026-12-24T06:23:55.726Z",
   "metrics": [
     {
       "version": "3.x",
@@ -48,32 +48,32 @@
     {
       "version": "4.0",
       "horizon": 60,
-      "n": 1304,
-      "mae": 7.95,
-      "baseline_mae": 6.29,
-      "paired_n": 1287,
+      "n": 1314,
+      "mae": 7.93,
+      "baseline_mae": 6.34,
+      "paired_n": 1297,
       "historical_mae": 12.24,
-      "paired_mae": 8.02,
-      "paired_baseline_mae": 6.33
+      "paired_mae": 8,
+      "paired_baseline_mae": 6.38
     },
     {
       "version": "4.0",
       "horizon": 120,
-      "n": 1296,
-      "mae": 12.03,
+      "n": 1302,
+      "mae": 12.05,
       "baseline_mae": 9.49,
-      "paired_n": 1284,
-      "historical_mae": 12.04,
-      "paired_mae": 12.04,
+      "paired_n": 1290,
+      "historical_mae": 12.06,
+      "paired_mae": 12.06,
       "paired_baseline_mae": 9.47
     },
     {
       "version": "4.0",
       "horizon": 1440,
-      "n": 1094,
+      "n": 1104,
       "mae": 12.26,
       "baseline_mae": 10.8,
-      "paired_n": 1094,
+      "paired_n": 1104,
       "historical_mae": 12.26,
       "paired_mae": 12.26,
       "paired_baseline_mae": 10.8
