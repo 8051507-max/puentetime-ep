@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-25 22:53 UTC",
-  "retrieved_utc": "2026-12-25T22:53:56Z",
+  "updated_utc": "2026-12-25 23:08 UTC",
+  "retrieved_utc": "2026-12-25T23:08:55Z",
   "bota": {
     "general": 60,
     "ready": 55,
@@ -8,16 +8,16 @@
     "pedestrian": 5
   },
   "pdn": {
-    "general": 40,
-    "ready": 35,
-    "sentri": 2,
-    "pedestrian": 1
+    "general": 50,
+    "ready": 45,
+    "sentri": 1,
+    "pedestrian": 5
   },
   "ysz": {
     "general": null,
-    "ready": 70,
-    "sentri": 1,
-    "pedestrian": 1
+    "ready": 1,
+    "sentri": 75,
+    "pedestrian": 2
   },
   "lane_status": {
     "bota": {
@@ -47,16 +47,16 @@
       "pedestrian": "2026-12-25T22:00:00Z"
     },
     "pdn": {
-      "general": "2026-12-25T22:00:00Z",
-      "ready": "2026-12-25T22:00:00Z",
-      "sentri": "2026-12-25T22:00:00Z",
-      "pedestrian": "2026-12-25T22:00:00Z"
+      "general": "2026-12-25T23:00:00Z",
+      "ready": "2026-12-25T23:00:00Z",
+      "sentri": "2026-12-25T23:00:00Z",
+      "pedestrian": "2026-12-25T23:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2026-12-25T22:00:00Z",
-      "sentri": "2026-12-25T22:00:00Z",
-      "pedestrian": "2026-12-25T22:00:00Z"
+      "ready": "2026-12-25T23:00:00Z",
+      "sentri": "2026-12-25T23:00:00Z",
+      "pedestrian": "2026-12-25T23:00:00Z"
     }
   },
   "raw_reported_times": {
@@ -67,19 +67,19 @@
       "pedestrian": "At 3:00 pm MST"
     },
     "pdn": {
-      "general": "At 3:00 pm MST",
-      "ready": "At 3:00 pm MST",
-      "sentri": "At 3:00 pm MST",
-      "pedestrian": "At 3:00 pm MST"
+      "general": "At 4:00 pm MST",
+      "ready": "At 4:00 pm MST",
+      "sentri": "At 4:00 pm MST",
+      "pedestrian": "At 4:00 pm MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At 3:00 pm MST",
-      "sentri": "At 3:00 pm MST",
-      "pedestrian": "At 3:00 pm MST"
+      "ready": "At 4:00 pm MST",
+      "sentri": "At 4:00 pm MST",
+      "pedestrian": "At 4:00 pm MST"
     }
   },
-  "history_records": 2176,
+  "history_records": 2183,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
