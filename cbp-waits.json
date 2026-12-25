@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-25 08:53 UTC",
-  "retrieved_utc": "2026-12-25T08:53:56Z",
+  "updated_utc": "2026-12-25 09:08 UTC",
+  "retrieved_utc": "2026-12-25T09:08:58Z",
   "bota": {
     "general": 22,
     "ready": 20,
@@ -8,15 +8,15 @@
     "pedestrian": 0
   },
   "pdn": {
-    "general": 45,
-    "ready": 40,
-    "sentri": 15,
+    "general": 55,
+    "ready": 50,
+    "sentri": 2,
     "pedestrian": 3
   },
   "ysz": {
     "general": null,
-    "ready": 60,
-    "sentri": 15,
+    "ready": 80,
+    "sentri": 10,
     "pedestrian": 1
   },
   "lane_status": {
@@ -47,16 +47,16 @@
       "pedestrian": "2026-12-25T08:00:00Z"
     },
     "pdn": {
-      "general": "2026-12-25T08:00:00Z",
-      "ready": "2026-12-25T08:00:00Z",
-      "sentri": "2026-12-25T08:00:00Z",
-      "pedestrian": "2026-12-25T08:00:00Z"
+      "general": "2026-12-25T09:00:00Z",
+      "ready": "2026-12-25T09:00:00Z",
+      "sentri": "2026-12-25T09:00:00Z",
+      "pedestrian": "2026-12-25T09:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2026-12-25T08:00:00Z",
-      "sentri": "2026-12-25T08:00:00Z",
-      "pedestrian": "2026-12-25T08:00:00Z"
+      "ready": "2026-12-25T09:00:00Z",
+      "sentri": "2026-12-25T09:00:00Z",
+      "pedestrian": "2026-12-25T09:00:00Z"
     }
   },
   "raw_reported_times": {
@@ -67,19 +67,19 @@
       "pedestrian": "At 1:00 am MST"
     },
     "pdn": {
-      "general": "At 1:00 am MST",
-      "ready": "At 1:00 am MST",
-      "sentri": "At 1:00 am MST",
-      "pedestrian": "At 1:00 am MST"
+      "general": "At 2:00 am MST",
+      "ready": "At 2:00 am MST",
+      "sentri": "At 2:00 am MST",
+      "pedestrian": "At 2:00 am MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At 1:00 am MST",
-      "sentri": "At 1:00 am MST",
-      "pedestrian": "At 1:00 am MST"
+      "ready": "At 2:00 am MST",
+      "sentri": "At 2:00 am MST",
+      "pedestrian": "At 2:00 am MST"
     }
   },
-  "history_records": 2043,
+  "history_records": 2050,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
