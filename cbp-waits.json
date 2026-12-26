@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-26 03:38 UTC",
-  "retrieved_utc": "2026-12-26T03:38:56Z",
+  "updated_utc": "2026-12-26 03:54 UTC",
+  "retrieved_utc": "2026-12-26T03:54:06Z",
   "bota": {
     "general": 71,
     "ready": 66,
@@ -9,7 +9,7 @@
   },
   "pdn": {
     "general": 65,
-    "ready": 55,
+    "ready": 50,
     "sentri": 15,
     "pedestrian": 15
   },
