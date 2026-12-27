@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-27 09:53 UTC",
-  "retrieved_utc": "2026-12-27T09:53:55Z",
+  "updated_utc": "2026-12-27 10:08 UTC",
+  "retrieved_utc": "2026-12-27T10:08:56Z",
   "bota": {
     "general": 75,
     "ready": 70,
@@ -8,14 +8,14 @@
     "pedestrian": 5
   },
   "pdn": {
-    "general": 75,
-    "ready": 65,
+    "general": 30,
+    "ready": 20,
     "sentri": 1,
     "pedestrian": 3
   },
   "ysz": {
     "general": null,
-    "ready": 55,
+    "ready": 35,
     "sentri": 5,
     "pedestrian": 5
   },
@@ -47,16 +47,16 @@
       "pedestrian": "2026-12-27T09:00:00Z"
     },
     "pdn": {
-      "general": "2026-12-27T09:00:00Z",
-      "ready": "2026-12-27T09:00:00Z",
-      "sentri": "2026-12-27T09:00:00Z",
-      "pedestrian": "2026-12-27T09:00:00Z"
+      "general": "2026-12-27T10:00:00Z",
+      "ready": "2026-12-27T10:00:00Z",
+      "sentri": "2026-12-27T10:00:00Z",
+      "pedestrian": "2026-12-27T10:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2026-12-27T09:00:00Z",
-      "sentri": "2026-12-27T09:00:00Z",
-      "pedestrian": "2026-12-27T09:00:00Z"
+      "ready": "2026-12-27T10:00:00Z",
+      "sentri": "2026-12-27T10:00:00Z",
+      "pedestrian": "2026-12-27T10:00:00Z"
     }
   },
   "raw_reported_times": {
@@ -67,19 +67,19 @@
       "pedestrian": "At 2:00 am MST"
     },
     "pdn": {
-      "general": "At 2:00 am MST",
-      "ready": "At 2:00 am MST",
-      "sentri": "At 2:00 am MST",
-      "pedestrian": "At 2:00 am MST"
+      "general": "At 3:00 am MST",
+      "ready": "At 3:00 am MST",
+      "sentri": "At 3:00 am MST",
+      "pedestrian": "At 3:00 am MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At 2:00 am MST",
-      "sentri": "At 2:00 am MST",
-      "pedestrian": "At 2:00 am MST"
+      "ready": "At 3:00 am MST",
+      "sentri": "At 3:00 am MST",
+      "pedestrian": "At 3:00 am MST"
     }
   },
-  "history_records": 2508,
+  "history_records": 2515,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
