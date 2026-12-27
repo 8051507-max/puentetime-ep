@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T21:23:58.841Z",
+  "updated": "2026-12-27T21:38:55.871Z",
   "metrics": [
     {
       "version": "3.x",
@@ -48,35 +48,35 @@
     {
       "version": "4.0",
       "horizon": 60,
-      "n": 2026,
-      "mae": 8.02,
+      "n": 2032,
+      "mae": 8.01,
       "baseline_mae": 6.36,
-      "paired_n": 2004,
-      "historical_mae": 12.52,
-      "paired_mae": 8.08,
+      "paired_n": 2010,
+      "historical_mae": 12.5,
+      "paired_mae": 8.06,
       "paired_baseline_mae": 6.4
     },
     {
       "version": "4.0",
       "horizon": 120,
-      "n": 2019,
-      "mae": 12.72,
-      "baseline_mae": 9.49,
-      "paired_n": 2000,
-      "historical_mae": 12.78,
-      "paired_mae": 12.78,
-      "paired_baseline_mae": 9.51
+      "n": 2025,
+      "mae": 12.7,
+      "baseline_mae": 9.47,
+      "paired_n": 2006,
+      "historical_mae": 12.75,
+      "paired_mae": 12.75,
+      "paired_baseline_mae": 9.5
     },
     {
       "version": "4.0",
       "horizon": 1440,
-      "n": 1810,
-      "mae": 12.75,
-      "baseline_mae": 13.07,
-      "paired_n": 1810,
-      "historical_mae": 12.75,
-      "paired_mae": 12.75,
-      "paired_baseline_mae": 13.07
+      "n": 1817,
+      "mae": 12.74,
+      "baseline_mae": 13.06,
+      "paired_n": 1817,
+      "historical_mae": 12.74,
+      "paired_mae": 12.74,
+      "paired_baseline_mae": 13.06
     }
   ]
 }
