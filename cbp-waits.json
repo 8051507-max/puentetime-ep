@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-27 06:23 UTC",
-  "retrieved_utc": "2026-12-27T06:23:55Z",
+  "updated_utc": "2026-12-27 06:38 UTC",
+  "retrieved_utc": "2026-12-27T06:38:55Z",
   "bota": {
     "general": 85,
     "ready": 80,
@@ -10,13 +10,13 @@
   "pdn": {
     "general": 85,
     "ready": 85,
-    "sentri": 5,
-    "pedestrian": 5
+    "sentri": 0,
+    "pedestrian": 0
   },
   "ysz": {
     "general": null,
-    "ready": 65,
-    "sentri": 5,
+    "ready": 60,
+    "sentri": 1,
     "pedestrian": 1
   },
   "lane_status": {
@@ -47,16 +47,16 @@
       "pedestrian": "2026-12-27T06:00:00Z"
     },
     "pdn": {
-      "general": "2026-12-27T05:00:00Z",
-      "ready": "2026-12-27T05:00:00Z",
-      "sentri": "2026-12-27T05:00:00Z",
-      "pedestrian": "2026-12-27T05:00:00Z"
+      "general": "2026-12-27T06:00:00Z",
+      "ready": "2026-12-27T06:00:00Z",
+      "sentri": "2026-12-27T06:00:00Z",
+      "pedestrian": "2026-12-27T06:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2026-12-27T05:00:00Z",
-      "sentri": "2026-12-27T05:00:00Z",
-      "pedestrian": "2026-12-27T05:00:00Z"
+      "ready": "2026-12-27T06:00:00Z",
+      "sentri": "2026-12-27T06:00:00Z",
+      "pedestrian": "2026-12-27T06:00:00Z"
     }
   },
   "raw_reported_times": {
@@ -67,19 +67,19 @@
       "pedestrian": "At 11:00 pm MST"
     },
     "pdn": {
-      "general": "At 10:00 pm MST",
-      "ready": "At 10:00 pm MST",
-      "sentri": "At 10:00 pm MST",
-      "pedestrian": "At 10:00 pm MST"
+      "general": "At 11:00 pm MST",
+      "ready": "At 11:00 pm MST",
+      "sentri": "At 11:00 pm MST",
+      "pedestrian": "At 11:00 pm MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At 10:00 pm MST",
-      "sentri": "At 10:00 pm MST",
-      "pedestrian": "At 10:00 pm MST"
+      "ready": "At 11:00 pm MST",
+      "sentri": "At 11:00 pm MST",
+      "pedestrian": "At 11:00 pm MST"
     }
   },
-  "history_records": 2478,
+  "history_records": 2485,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
