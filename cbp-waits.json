@@ -1,21 +1,21 @@
 {
-  "updated_utc": "2026-12-28 12:08 UTC",
-  "retrieved_utc": "2026-12-28T12:08:55Z",
+  "updated_utc": "2026-12-28 12:23 UTC",
+  "retrieved_utc": "2026-12-28T12:23:55Z",
   "bota": {
-    "general": 70,
-    "ready": 68,
+    "general": 68,
+    "ready": 65,
     "sentri": null,
-    "pedestrian": 2
+    "pedestrian": 0
   },
   "pdn": {
-    "general": 85,
-    "ready": 80,
+    "general": 95,
+    "ready": 92,
     "sentri": 1,
     "pedestrian": 5
   },
   "ysz": {
     "general": null,
-    "ready": 75,
+    "ready": 90,
     "sentri": 1,
     "pedestrian": 1
   },
@@ -41,45 +41,45 @@
   },
   "reported_times": {
     "bota": {
-      "general": "2026-12-28T11:00:00Z",
-      "ready": "2026-12-28T11:00:00Z",
+      "general": "2026-12-28T12:00:00Z",
+      "ready": "2026-12-28T12:00:00Z",
       "sentri": null,
-      "pedestrian": "2026-12-28T11:00:00Z"
+      "pedestrian": "2026-12-28T12:00:00Z"
     },
     "pdn": {
-      "general": "2026-12-28T10:00:00Z",
-      "ready": "2026-12-28T10:00:00Z",
-      "sentri": "2026-12-28T10:00:00Z",
-      "pedestrian": "2026-12-28T10:00:00Z"
+      "general": "2026-12-28T12:00:00Z",
+      "ready": "2026-12-28T12:00:00Z",
+      "sentri": "2026-12-28T12:00:00Z",
+      "pedestrian": "2026-12-28T12:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2026-12-28T11:00:00Z",
-      "sentri": "2026-12-28T11:00:00Z",
-      "pedestrian": "2026-12-28T11:00:00Z"
+      "ready": "2026-12-28T12:00:00Z",
+      "sentri": "2026-12-28T12:00:00Z",
+      "pedestrian": "2026-12-28T12:00:00Z"
     }
   },
   "raw_reported_times": {
     "bota": {
-      "general": "At 4:00 am MST",
-      "ready": "At 4:00 am MST",
+      "general": "At 5:00 am MST",
+      "ready": "At 5:00 am MST",
       "sentri": "",
-      "pedestrian": "At 4:00 am MST"
+      "pedestrian": "At 5:00 am MST"
     },
     "pdn": {
-      "general": "At 3:00 am MST",
-      "ready": "At 3:00 am MST",
-      "sentri": "At 3:00 am MST",
-      "pedestrian": "At 3:00 am MST"
+      "general": "At 5:00 am MST",
+      "ready": "At 5:00 am MST",
+      "sentri": "At 5:00 am MST",
+      "pedestrian": "At 5:00 am MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At 4:00 am MST",
-      "sentri": "At 4:00 am MST",
-      "pedestrian": "At 4:00 am MST"
+      "ready": "At 5:00 am MST",
+      "sentri": "At 5:00 am MST",
+      "pedestrian": "At 5:00 am MST"
     }
   },
-  "history_records": 2742,
+  "history_records": 2752,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
