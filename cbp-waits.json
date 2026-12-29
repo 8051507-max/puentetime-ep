@@ -1,11 +1,11 @@
 {
-  "updated_utc": "2026-12-29 16:08 UTC",
-  "retrieved_utc": "2026-12-29T16:08:57Z",
+  "updated_utc": "2026-12-29 16:23 UTC",
+  "retrieved_utc": "2026-12-29T16:23:57Z",
   "bota": {
-    "general": 75,
-    "ready": 72,
+    "general": null,
+    "ready": null,
     "sentri": null,
-    "pedestrian": 4
+    "pedestrian": null
   },
   "pdn": {
     "general": 50,
@@ -21,10 +21,10 @@
   },
   "lane_status": {
     "bota": {
-      "general": "reported",
-      "ready": "reported",
+      "general": "closed",
+      "ready": "closed",
       "sentri": "unavailable",
-      "pedestrian": "reported"
+      "pedestrian": "closed"
     },
     "pdn": {
       "general": "reported",
@@ -41,16 +41,16 @@
   },
   "reported_times": {
     "bota": {
-      "general": "2026-12-29T15:00:00Z",
-      "ready": "2026-12-29T15:00:00Z",
+      "general": null,
+      "ready": null,
       "sentri": null,
-      "pedestrian": "2026-12-29T15:00:00Z"
+      "pedestrian": null
     },
     "pdn": {
-      "general": "2026-12-29T15:00:00Z",
-      "ready": "2026-12-29T15:00:00Z",
-      "sentri": "2026-12-29T15:00:00Z",
-      "pedestrian": "2026-12-29T15:00:00Z"
+      "general": "2026-12-29T16:00:00Z",
+      "ready": "2026-12-29T16:00:00Z",
+      "sentri": "2026-12-29T16:00:00Z",
+      "pedestrian": "2026-12-29T16:00:00Z"
     },
     "ysz": {
       "general": null,
@@ -61,16 +61,16 @@
   },
   "raw_reported_times": {
     "bota": {
-      "general": "At 8:00 am MST",
-      "ready": "At 8:00 am MST",
+      "general": "",
+      "ready": "",
       "sentri": "",
-      "pedestrian": "At 8:00 am MST"
+      "pedestrian": ""
     },
     "pdn": {
-      "general": "At 8:00 am MST",
-      "ready": "At 8:00 am MST",
-      "sentri": "At 8:00 am MST",
-      "pedestrian": "At 8:00 am MST"
+      "general": "At 9:00 am MST",
+      "ready": "At 9:00 am MST",
+      "sentri": "At 9:00 am MST",
+      "pedestrian": "At 9:00 am MST"
     },
     "ysz": {
       "general": "",
@@ -79,7 +79,7 @@
       "pedestrian": "At 9:00 am MST"
     }
   },
-  "history_records": 2988,
+  "history_records": 2992,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
