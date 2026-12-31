@@ -1,17 +1,17 @@
 {
-  "updated_utc": "2026-12-31 13:08 UTC",
-  "retrieved_utc": "2026-12-31T13:08:55Z",
+  "updated_utc": "2026-12-31 13:23 UTC",
+  "retrieved_utc": "2026-12-31T13:23:56Z",
   "bota": {
-    "general": 20,
-    "ready": 18,
+    "general": 12,
+    "ready": 10,
     "sentri": null,
-    "pedestrian": 2
+    "pedestrian": 1
   },
   "pdn": {
-    "general": 5,
-    "ready": 3,
+    "general": 30,
+    "ready": 25,
     "sentri": 1,
-    "pedestrian": 5
+    "pedestrian": 15
   },
   "ysz": {
     "general": null,
@@ -41,16 +41,16 @@
   },
   "reported_times": {
     "bota": {
-      "general": "2026-12-31T13:00:00Z",
-      "ready": "2026-12-31T13:00:00Z",
+      "general": null,
+      "ready": null,
       "sentri": null,
-      "pedestrian": "2026-12-31T13:00:00Z"
+      "pedestrian": null
     },
     "pdn": {
-      "general": "2026-12-31T12:00:00Z",
-      "ready": "2026-12-31T12:00:00Z",
-      "sentri": "2026-12-31T12:00:00Z",
-      "pedestrian": "2026-12-31T12:00:00Z"
+      "general": "2026-12-31T13:00:00Z",
+      "ready": "2026-12-31T13:00:00Z",
+      "sentri": "2026-12-31T13:00:00Z",
+      "pedestrian": "2026-12-31T13:00:00Z"
     },
     "ysz": {
       "general": null,
@@ -61,16 +61,16 @@
   },
   "raw_reported_times": {
     "bota": {
-      "general": "At 6:00 am MST",
-      "ready": "At 6:00 am MST",
+      "general": "At 7:00 am MST",
+      "ready": "At 7:00 am MST",
       "sentri": "",
-      "pedestrian": "At 6:00 am MST"
+      "pedestrian": "At 7:00 am MST"
     },
     "pdn": {
-      "general": "At 5:00 am MST",
-      "ready": "At 5:00 am MST",
-      "sentri": "At 5:00 am MST",
-      "pedestrian": "At 5:00 am MST"
+      "general": "At 6:00 am MST",
+      "ready": "At 6:00 am MST",
+      "sentri": "At 6:00 am MST",
+      "pedestrian": "At 6:00 am MST"
     },
     "ysz": {
       "general": "",
@@ -79,7 +79,7 @@
       "pedestrian": "At 6:00 am MST"
     }
   },
-  "history_records": 3381,
+  "history_records": 3385,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
