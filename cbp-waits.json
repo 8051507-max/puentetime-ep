@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-31 01:53 UTC",
-  "retrieved_utc": "2026-12-31T01:53:54Z",
+  "updated_utc": "2026-12-31 02:08 UTC",
+  "retrieved_utc": "2026-12-31T02:08:54Z",
   "bota": {
     "general": 67,
     "ready": 65,
@@ -41,10 +41,10 @@
   },
   "reported_times": {
     "bota": {
-      "general": null,
-      "ready": null,
+      "general": "2026-12-31T02:00:00Z",
+      "ready": "2026-12-31T02:00:00Z",
       "sentri": null,
-      "pedestrian": null
+      "pedestrian": "2026-12-31T02:00:00Z"
     },
     "pdn": {
       "general": "2026-12-31T01:00:00Z",
@@ -79,7 +79,7 @@
       "pedestrian": "At 6:00 pm MST"
     }
   },
-  "history_records": 3270,
+  "history_records": 3273,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
