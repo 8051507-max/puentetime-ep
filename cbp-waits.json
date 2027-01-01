@@ -1,11 +1,11 @@
 {
-  "updated_utc": "2027-01-01 03:23 UTC",
-  "retrieved_utc": "2027-01-01T03:23:50Z",
+  "updated_utc": "2027-01-01 03:38 UTC",
+  "retrieved_utc": "2027-01-01T03:38:50Z",
   "bota": {
-    "general": 30,
-    "ready": 25,
+    "general": 32,
+    "ready": 29,
     "sentri": null,
-    "pedestrian": 5
+    "pedestrian": 2
   },
   "pdn": {
     "general": 5,
