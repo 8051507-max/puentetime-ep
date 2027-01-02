@@ -1,16 +1,16 @@
 {
-  "updated_utc": "2027-01-02 17:23 UTC",
-  "retrieved_utc": "2027-01-02T17:23:52Z",
+  "updated_utc": "2027-01-02 17:38 UTC",
+  "retrieved_utc": "2027-01-02T17:38:50Z",
   "bota": {
-    "general": 53,
-    "ready": 49,
+    "general": 66,
+    "ready": 65,
     "sentri": null,
     "pedestrian": 5
   },
   "pdn": {
     "general": 35,
-    "ready": 30,
-    "sentri": 2,
+    "ready": 25,
+    "sentri": 5,
     "pedestrian": 5
   },
   "ysz": {
@@ -41,16 +41,16 @@
   },
   "reported_times": {
     "bota": {
-      "general": "2027-01-02T16:00:00Z",
-      "ready": "2027-01-02T16:00:00Z",
+      "general": "2027-01-02T17:00:00Z",
+      "ready": "2027-01-02T17:00:00Z",
       "sentri": null,
-      "pedestrian": "2027-01-02T16:00:00Z"
+      "pedestrian": "2027-01-02T17:00:00Z"
     },
     "pdn": {
-      "general": "2027-01-02T16:00:00Z",
-      "ready": "2027-01-02T16:00:00Z",
-      "sentri": "2027-01-02T16:00:00Z",
-      "pedestrian": "2027-01-02T16:00:00Z"
+      "general": "2027-01-02T17:00:00Z",
+      "ready": "2027-01-02T17:00:00Z",
+      "sentri": "2027-01-02T17:00:00Z",
+      "pedestrian": "2027-01-02T17:00:00Z"
     },
     "ysz": {
       "general": null,
@@ -61,16 +61,16 @@
   },
   "raw_reported_times": {
     "bota": {
-      "general": "At 9:00 am MST",
-      "ready": "At 9:00 am MST",
+      "general": "At 10:00 am MST",
+      "ready": "At 10:00 am MST",
       "sentri": "",
-      "pedestrian": "At 9:00 am MST"
+      "pedestrian": "At 10:00 am MST"
     },
     "pdn": {
-      "general": "At 9:00 am MST",
-      "ready": "At 9:00 am MST",
-      "sentri": "At 9:00 am MST",
-      "pedestrian": "At 9:00 am MST"
+      "general": "At 10:00 am MST",
+      "ready": "At 10:00 am MST",
+      "sentri": "At 10:00 am MST",
+      "pedestrian": "At 10:00 am MST"
     },
     "ysz": {
       "general": "",
@@ -79,7 +79,7 @@
       "pedestrian": "At 10:00 am MST"
     }
   },
-  "history_records": 3849,
+  "history_records": 3856,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
