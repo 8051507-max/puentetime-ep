@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2027-01-02 19:08 UTC",
-  "retrieved_utc": "2027-01-02T19:08:50Z",
+  "updated_utc": "2027-01-02 19:23 UTC",
+  "retrieved_utc": "2027-01-02T19:23:50Z",
   "bota": {
     "general": 75,
     "ready": 75,
@@ -8,14 +8,14 @@
     "pedestrian": 5
   },
   "pdn": {
-    "general": 35,
-    "ready": 25,
-    "sentri": 5,
-    "pedestrian": 5
+    "general": 45,
+    "ready": 40,
+    "sentri": 15,
+    "pedestrian": 20
   },
   "ysz": {
     "general": null,
-    "ready": 55,
+    "ready": 80,
     "sentri": 1,
     "pedestrian": 5
   },
@@ -47,16 +47,16 @@
       "pedestrian": "2027-01-02T19:00:00Z"
     },
     "pdn": {
-      "general": "2027-01-02T18:00:00Z",
-      "ready": "2027-01-02T18:00:00Z",
-      "sentri": "2027-01-02T18:00:00Z",
-      "pedestrian": "2027-01-02T18:00:00Z"
+      "general": "2027-01-02T19:00:00Z",
+      "ready": "2027-01-02T19:00:00Z",
+      "sentri": "2027-01-02T19:00:00Z",
+      "pedestrian": "2027-01-02T19:00:00Z"
     },
     "ysz": {
       "general": null,
-      "ready": "2027-01-02T18:00:00Z",
-      "sentri": "2027-01-02T18:00:00Z",
-      "pedestrian": "2027-01-02T18:00:00Z"
+      "ready": "2027-01-02T19:00:00Z",
+      "sentri": "2027-01-02T19:00:00Z",
+      "pedestrian": "2027-01-02T19:00:00Z"
     }
   },
   "raw_reported_times": {
@@ -67,19 +67,19 @@
       "pedestrian": "At Noon MST"
     },
     "pdn": {
-      "general": "At 11:00 am MST",
-      "ready": "At 11:00 am MST",
-      "sentri": "At 11:00 am MST",
-      "pedestrian": "At 11:00 am MST"
+      "general": "At Noon MST",
+      "ready": "At Noon MST",
+      "sentri": "At Noon MST",
+      "pedestrian": "At Noon MST"
     },
     "ysz": {
       "general": "",
-      "ready": "At 11:00 am MST",
-      "sentri": "At 11:00 am MST",
-      "pedestrian": "At 11:00 am MST"
+      "ready": "At Noon MST",
+      "sentri": "At Noon MST",
+      "pedestrian": "At Noon MST"
     }
   },
-  "history_records": 3869,
+  "history_records": 3876,
   "history_retention_days": 365,
   "collection_interval_minutes": 5
 }
